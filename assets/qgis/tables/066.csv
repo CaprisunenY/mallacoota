@@ -1,0 +1,65 @@
+﻿ID;fid;famille;code;libelle;ha_emprise;ha_observables;ha_support_reference;ha_reference_brulee;pct_support_brule
+1;1;Sévérité officielle;2;Non brûlé;3271.84;3210.56;3210.56;0.0;0.0
+2;2;Sévérité officielle;3;Faible;24377.16;23578.36;23578.36;23578.36;100.0
+3;3;Sévérité officielle;4;Modérée;13654.48;13514.720000000001;13514.720000000001;13514.720000000001;100.0
+4;4;Sévérité officielle;5;Élevée;51742.8;49496.880000000005;49496.880000000005;49496.880000000005;100.0
+5;5;Sévérité officielle;6;Très élevée;30422.28;24117.52;24117.52;24117.52;100.0
+6;6;Occupation du sol;0;Non classé;107.48;79.04;78.44;78.4;99.94900560938297
+7;7;Occupation du sol;1;Milieu bâti;0.76;0.76;0.0;0.0;
+8;8;Occupation du sol;2;Zone urbaine;151.68;151.16;7.76;5.32;68.55670103092784
+9;9;Occupation du sol;3;Sol perturbé;7.88;6.08;2.48;1.8;72.58064516129032
+10;10;Occupation du sol;4;Pâturage exotique;1982.64;1967.24;89.84;36.6;40.739091718610865
+11;11;Occupation du sol;5;Cultures sèches;0.16;0.16;0.0;0.0;
+12;12;Occupation du sol;6;Autres arbres exotiques;39.480000000000004;39.24;14.6;7.04;48.21917808219178
+13;13;Occupation du sol;7;Plantation de feuillus;54.72;54.52;49.44;45.800000000000004;92.63754045307444
+14;14;Occupation du sol;8;Cultures ou pâturages irrigués;503.36;502.96000000000004;26.560000000000002;11.4;42.92168674698795
+15;15;Occupation du sol;9;Mangrove;2.64;1.52;0.28;0.2;71.42857142857143
+16;16;Occupation du sol;10;Prairie indigène;184.24;181.84;19.64;10.48;53.360488798370675
+17;17;Occupation du sol;11;Formation arbustive indigène;1494.2;1292.56;801.52;705.36;88.00279469008883
+18;18;Occupation du sol;12;Végétation arborée indigène;130922.92;121007.48;112686.12;109688.72;97.34004507387422
+19;19;Occupation du sol;13;Arbres indigènes dispersés;0.56;0.4;0.2;0.2;100.0
+20;20;Occupation du sol;14;Végétation basse naturelle;674.0;569.36;80.68;70.16;86.96083292017849
+21;21;Occupation du sol;15;Plantation de conifères;11.68;11.28;9.32;7.48;80.25751072961373
+22;22;Occupation du sol;16;Marais salé;86.2;60.92;1.2;0.8;66.66666666666667
+23;23;Occupation du sol;17;Eau;8844.64;131.36;14.56;13.16;90.38461538461539
+24;24;Occupation du sol;18;Zone humide saisonnière;131.72;96.72;10.44;7.08;67.816091954023
+25;25;Occupation du sol;19;Zone humide permanente;301.28000000000003;218.44;24.96;17.48;70.03205128205128
+26;26;Parc ou réserve;1;Croajingolong National Park;12.0;8.72;0.0;0.0;
+27;27;Parc ou réserve;2;Croajingolong National Park;0.68;0.0;0.0;0.0;
+28;28;Parc ou réserve;3;Croajingolong National Park;0.08;0.0;0.0;0.0;
+29;29;Parc ou réserve;4;Coopracambra National Park;3544.56;3321.44;3258.56;3252.0;99.79868408131199
+30;30;Parc ou réserve;5;Croajingolong National Park;18.96;4.64;4.64;4.64;100.0
+31;31;Parc ou réserve;6;Maramingo Creek Flora Reserve;535.8;510.72;509.08;463.16;90.97980671014379
+32;32;Parc ou réserve;7;Croajingolong National Park;18.84;16.88;0.0;0.0;
+33;33;Parc ou réserve;8;Croajingolong National Park;29527.2;25534.36;24881.36;24864.440000000002;99.93199728632197
+34;34;Parc ou réserve;9;Croajingolong National Park;0.6;0.24;0.0;0.0;
+35;35;Parc ou réserve;10;Alfred National Park;1431.04;1430.92;1388.88;1351.08;97.27838258164853
+36;36;Parc ou réserve;11;Wingan River West Nature Conservation Reserve;266.56;266.56;243.36;242.4;99.60552268244577
+37;37;Parc ou réserve;12;Cape Howe Marine National Park;324.0;9.36;0.0;0.0;
+38;38;Parc ou réserve;13;Croajingolong National Park;36.800000000000004;0.0;0.0;0.0;
+39;39;Parc ou réserve;14;Mallacoota Coastal Reserve;13.76;13.76;9.64;7.5600000000000005;78.42323651452283
+40;40;Parc ou réserve;15;Croajingolong National Park;11.52;7.12;0.0;0.0;
+41;41;Parc ou réserve;16;Croajingolong National Park;251.36;223.52;218.20000000000002;217.92000000000002;99.87167736021998
+42;42;Parc ou réserve;17;Croajingolong National Park;0.24;0.04;0.04;0.0;0.0
+43;43;Parc ou réserve;18;Mallacoota Coastal Reserve;5.4;5.4;2.96;2.88;97.29729729729729
+44;44;Parc ou réserve;19;Croajingolong National Park;0.04;0.0;0.0;0.0;
+45;45;Parc ou réserve;20;Alfred National Park;4.44;4.44;4.44;4.44;100.0
+46;46;Parc ou réserve;21;Croajingolong National Park;16452.04;15952.12;9842.92;9321.68;94.7044169819525
+47;47;Parc ou réserve;22;Mallacoota Bushland Reserve;29.080000000000002;29.080000000000002;28.68;28.52;99.442119944212
+48;48;Parc ou réserve;23;Croajingolong National Park;1.56;0.0;0.0;0.0;
+49;49;Parc ou réserve;24;Betka River Camping Reserve;13.72;10.120000000000001;9.68;9.6;99.17355371900827
+50;50;Parc ou réserve;25;Croajingolong National Park;0.72;0.0;0.0;0.0;
+51;51;Parc ou réserve;26;Croajingolong National Park;0.56;0.0;0.0;0.0;
+52;52;Parc ou réserve;27;Mallacoota Coastal Reserve;149.04;111.84;61.72;55.08;89.24173687621517
+53;53;Parc ou réserve;28;Croajingolong National Park;4.44;0.0;0.0;0.0;
+54;54;Parc ou réserve;29;Alfred National Park;875.8000000000001;871.52;855.04;820.72;95.98615269461078
+55;55;Parc ou réserve;30;Croajingolong National Park;0.32;0.0;0.0;0.0;
+56;56;Parc ou réserve;31;Betka River Camping Reserve;9.120000000000001;6.28;5.96;5.92;99.32885906040268
+57;57;Parc ou réserve;32;Croajingolong National Park;1612.32;1481.76;1463.56;1454.08;99.35226434174206
+58;58;Parc ou réserve;33;Croajingolong National Park;0.08;0.0;0.0;0.0;
+59;59;Parc ou réserve;34;Croajingolong National Park;2.16;2.16;1.92;1.4000000000000001;72.91666666666667
+60;60;Parc ou réserve;35;Wallagaraugh River Streamside Reserve;10.48;10.48;10.48;9.120000000000001;87.02290076335878
+61;61;Parc ou réserve;36;Mallacoota Coastal Reserve;15.0;12.48;6.76;6.5600000000000005;97.0414201183432
+62;62;Parc ou réserve;37;Croajingolong National Park;1.48;0.0;0.0;0.0;
+63;63;Parc ou réserve;38;Croajingolong National Park;0.28;0.0;0.0;0.0;
+64;64;Parc ou réserve;39;Croajingolong National Park;5.0;0.0;0.0;0.0;

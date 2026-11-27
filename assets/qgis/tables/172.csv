@@ -1,0 +1,4 @@
+﻿ID;fid;ordre;nom;maille;brule_pct;valides_pct;reprise;ecart;interpretation
+1;1;1;Forte reprise;015-006;100.0;89.12;0.9739151682631118;0.1110337554766417;Maille très brûlée avec un gain élevé de NDVI entre 2020 et 2023.
+2;2;2;Faible reprise;018-048;97.57017176372015;100.0;0.15772698879142769;0.04202964006862704;Maille très brûlée avec un faible gain de NDVI entre 2020 et 2023.
+3;3;3;Secteur de comparaison;018-028;0.0;97.68;0.2417403264772101;-0.028235066093254244;Maille à faible part brûlée dans la référence locale.

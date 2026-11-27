@@ -1,0 +1,309 @@
+﻿ID;fid;date_utc;satellite;n_contexte;n_emprise;n_perimetre_local
+1;1;PyQt5.QtCore.QDate(2019, 12, 15);Suomi NPP;0;0;0
+2;2;PyQt5.QtCore.QDate(2019, 12, 15);NOAA-20;0;0;0
+3;3;PyQt5.QtCore.QDate(2019, 12, 15);Terra;0;0;0
+4;4;PyQt5.QtCore.QDate(2019, 12, 15);Aqua;0;0;0
+5;5;PyQt5.QtCore.QDate(2019, 12, 16);Suomi NPP;0;0;0
+6;6;PyQt5.QtCore.QDate(2019, 12, 16);NOAA-20;0;0;0
+7;7;PyQt5.QtCore.QDate(2019, 12, 16);Terra;0;0;0
+8;8;PyQt5.QtCore.QDate(2019, 12, 16);Aqua;0;0;0
+9;9;PyQt5.QtCore.QDate(2019, 12, 17);Suomi NPP;0;0;0
+10;10;PyQt5.QtCore.QDate(2019, 12, 17);NOAA-20;0;0;0
+11;11;PyQt5.QtCore.QDate(2019, 12, 17);Terra;0;0;0
+12;12;PyQt5.QtCore.QDate(2019, 12, 17);Aqua;0;0;0
+13;13;PyQt5.QtCore.QDate(2019, 12, 18);Suomi NPP;0;0;0
+14;14;PyQt5.QtCore.QDate(2019, 12, 18);NOAA-20;0;0;0
+15;15;PyQt5.QtCore.QDate(2019, 12, 18);Terra;0;0;0
+16;16;PyQt5.QtCore.QDate(2019, 12, 18);Aqua;0;0;0
+17;17;PyQt5.QtCore.QDate(2019, 12, 19);Suomi NPP;0;0;0
+18;18;PyQt5.QtCore.QDate(2019, 12, 19);NOAA-20;0;0;0
+19;19;PyQt5.QtCore.QDate(2019, 12, 19);Terra;0;0;0
+20;20;PyQt5.QtCore.QDate(2019, 12, 19);Aqua;0;0;0
+21;21;PyQt5.QtCore.QDate(2019, 12, 20);Suomi NPP;0;0;0
+22;22;PyQt5.QtCore.QDate(2019, 12, 20);NOAA-20;0;0;0
+23;23;PyQt5.QtCore.QDate(2019, 12, 20);Terra;0;0;0
+24;24;PyQt5.QtCore.QDate(2019, 12, 20);Aqua;0;0;0
+25;25;PyQt5.QtCore.QDate(2019, 12, 21);Suomi NPP;0;0;0
+26;26;PyQt5.QtCore.QDate(2019, 12, 21);NOAA-20;0;0;0
+27;27;PyQt5.QtCore.QDate(2019, 12, 21);Terra;0;0;0
+28;28;PyQt5.QtCore.QDate(2019, 12, 21);Aqua;0;0;0
+29;29;PyQt5.QtCore.QDate(2019, 12, 22);Suomi NPP;0;0;0
+30;30;PyQt5.QtCore.QDate(2019, 12, 22);NOAA-20;0;0;0
+31;31;PyQt5.QtCore.QDate(2019, 12, 22);Terra;0;0;0
+32;32;PyQt5.QtCore.QDate(2019, 12, 22);Aqua;0;0;0
+33;33;PyQt5.QtCore.QDate(2019, 12, 23);Suomi NPP;0;0;0
+34;34;PyQt5.QtCore.QDate(2019, 12, 23);NOAA-20;0;0;0
+35;35;PyQt5.QtCore.QDate(2019, 12, 23);Terra;0;0;0
+36;36;PyQt5.QtCore.QDate(2019, 12, 23);Aqua;0;0;0
+37;37;PyQt5.QtCore.QDate(2019, 12, 24);Suomi NPP;0;0;0
+38;38;PyQt5.QtCore.QDate(2019, 12, 24);NOAA-20;0;0;0
+39;39;PyQt5.QtCore.QDate(2019, 12, 24);Terra;0;0;0
+40;40;PyQt5.QtCore.QDate(2019, 12, 24);Aqua;0;0;0
+41;41;PyQt5.QtCore.QDate(2019, 12, 25);Suomi NPP;0;0;0
+42;42;PyQt5.QtCore.QDate(2019, 12, 25);NOAA-20;0;0;0
+43;43;PyQt5.QtCore.QDate(2019, 12, 25);Terra;0;0;0
+44;44;PyQt5.QtCore.QDate(2019, 12, 25);Aqua;0;0;0
+45;45;PyQt5.QtCore.QDate(2019, 12, 26);Suomi NPP;0;0;0
+46;46;PyQt5.QtCore.QDate(2019, 12, 26);NOAA-20;0;0;0
+47;47;PyQt5.QtCore.QDate(2019, 12, 26);Terra;0;0;0
+48;48;PyQt5.QtCore.QDate(2019, 12, 26);Aqua;0;0;0
+49;49;PyQt5.QtCore.QDate(2019, 12, 27);Suomi NPP;0;0;0
+50;50;PyQt5.QtCore.QDate(2019, 12, 27);NOAA-20;0;0;0
+51;51;PyQt5.QtCore.QDate(2019, 12, 27);Terra;0;0;0
+52;52;PyQt5.QtCore.QDate(2019, 12, 27);Aqua;0;0;0
+53;53;PyQt5.QtCore.QDate(2019, 12, 28);Suomi NPP;0;0;0
+54;54;PyQt5.QtCore.QDate(2019, 12, 28);NOAA-20;0;0;0
+55;55;PyQt5.QtCore.QDate(2019, 12, 28);Terra;0;0;0
+56;56;PyQt5.QtCore.QDate(2019, 12, 28);Aqua;0;0;0
+57;57;PyQt5.QtCore.QDate(2019, 12, 29);Suomi NPP;968;393;393
+58;58;PyQt5.QtCore.QDate(2019, 12, 29);NOAA-20;686;217;217
+59;59;PyQt5.QtCore.QDate(2019, 12, 29);Terra;26;25;25
+60;60;PyQt5.QtCore.QDate(2019, 12, 29);Aqua;120;64;64
+61;61;PyQt5.QtCore.QDate(2019, 12, 30);Suomi NPP;128;109;109
+62;62;PyQt5.QtCore.QDate(2019, 12, 30);NOAA-20;144;143;143
+63;63;PyQt5.QtCore.QDate(2019, 12, 30);Terra;51;51;51
+64;64;PyQt5.QtCore.QDate(2019, 12, 30);Aqua;22;14;14
+65;65;PyQt5.QtCore.QDate(2019, 12, 31);Suomi NPP;1704;1527;1510
+66;66;PyQt5.QtCore.QDate(2019, 12, 31);NOAA-20;1095;895;881
+67;67;PyQt5.QtCore.QDate(2019, 12, 31);Terra;16;13;13
+68;68;PyQt5.QtCore.QDate(2019, 12, 31);Aqua;33;26;26
+69;69;PyQt5.QtCore.QDate(2020, 1, 1);Suomi NPP;924;713;705
+70;70;PyQt5.QtCore.QDate(2020, 1, 1);NOAA-20;1133;862;850
+71;71;PyQt5.QtCore.QDate(2020, 1, 1);Terra;125;92;91
+72;72;PyQt5.QtCore.QDate(2020, 1, 1);Aqua;11;10;9
+73;73;PyQt5.QtCore.QDate(2020, 1, 2);Suomi NPP;932;754;729
+74;74;PyQt5.QtCore.QDate(2020, 1, 2);NOAA-20;692;562;551
+75;75;PyQt5.QtCore.QDate(2020, 1, 2);Terra;13;10;10
+76;76;PyQt5.QtCore.QDate(2020, 1, 2);Aqua;87;62;62
+77;77;PyQt5.QtCore.QDate(2020, 1, 3);Suomi NPP;692;479;475
+78;78;PyQt5.QtCore.QDate(2020, 1, 3);NOAA-20;511;353;341
+79;79;PyQt5.QtCore.QDate(2020, 1, 3);Terra;156;99;99
+80;80;PyQt5.QtCore.QDate(2020, 1, 3);Aqua;8;8;8
+81;81;PyQt5.QtCore.QDate(2020, 1, 4);Suomi NPP;3288;1601;1586
+82;82;PyQt5.QtCore.QDate(2020, 1, 4);NOAA-20;3495;1590;1510
+83;83;PyQt5.QtCore.QDate(2020, 1, 4);Terra;58;12;12
+84;84;PyQt5.QtCore.QDate(2020, 1, 4);Aqua;468;277;261
+85;85;PyQt5.QtCore.QDate(2020, 1, 5);Suomi NPP;0;0;0
+86;86;PyQt5.QtCore.QDate(2020, 1, 5);NOAA-20;2;0;0
+87;87;PyQt5.QtCore.QDate(2020, 1, 5);Terra;0;0;0
+88;88;PyQt5.QtCore.QDate(2020, 1, 5);Aqua;0;0;0
+89;89;PyQt5.QtCore.QDate(2020, 1, 6);Suomi NPP;0;0;0
+90;90;PyQt5.QtCore.QDate(2020, 1, 6);NOAA-20;0;0;0
+91;91;PyQt5.QtCore.QDate(2020, 1, 6);Terra;0;0;0
+92;92;PyQt5.QtCore.QDate(2020, 1, 6);Aqua;0;0;0
+93;93;PyQt5.QtCore.QDate(2020, 1, 7);Suomi NPP;2;0;0
+94;94;PyQt5.QtCore.QDate(2020, 1, 7);NOAA-20;5;1;1
+95;95;PyQt5.QtCore.QDate(2020, 1, 7);Terra;0;0;0
+96;96;PyQt5.QtCore.QDate(2020, 1, 7);Aqua;0;0;0
+97;97;PyQt5.QtCore.QDate(2020, 1, 8);Suomi NPP;0;0;0
+98;98;PyQt5.QtCore.QDate(2020, 1, 8);NOAA-20;0;0;0
+99;99;PyQt5.QtCore.QDate(2020, 1, 8);Terra;0;0;0
+100;100;PyQt5.QtCore.QDate(2020, 1, 8);Aqua;0;0;0
+101;101;PyQt5.QtCore.QDate(2020, 1, 9);Suomi NPP;45;2;1
+102;102;PyQt5.QtCore.QDate(2020, 1, 9);NOAA-20;39;4;3
+103;103;PyQt5.QtCore.QDate(2020, 1, 9);Terra;0;0;0
+104;104;PyQt5.QtCore.QDate(2020, 1, 9);Aqua;8;0;0
+105;105;PyQt5.QtCore.QDate(2020, 1, 10);Suomi NPP;2;1;1
+106;106;PyQt5.QtCore.QDate(2020, 1, 10);NOAA-20;16;0;0
+107;107;PyQt5.QtCore.QDate(2020, 1, 10);Terra;6;1;1
+108;108;PyQt5.QtCore.QDate(2020, 1, 10);Aqua;3;0;0
+109;109;PyQt5.QtCore.QDate(2020, 1, 11);Suomi NPP;285;110;99
+110;110;PyQt5.QtCore.QDate(2020, 1, 11);NOAA-20;360;106;91
+111;111;PyQt5.QtCore.QDate(2020, 1, 11);Terra;0;0;0
+112;112;PyQt5.QtCore.QDate(2020, 1, 11);Aqua;104;38;32
+113;113;PyQt5.QtCore.QDate(2020, 1, 12);Suomi NPP;826;181;167
+114;114;PyQt5.QtCore.QDate(2020, 1, 12);NOAA-20;998;236;217
+115;115;PyQt5.QtCore.QDate(2020, 1, 12);Terra;94;14;12
+116;116;PyQt5.QtCore.QDate(2020, 1, 12);Aqua;17;3;3
+117;117;PyQt5.QtCore.QDate(2020, 1, 13);Suomi NPP;1466;241;227
+118;118;PyQt5.QtCore.QDate(2020, 1, 13);NOAA-20;1082;186;169
+119;119;PyQt5.QtCore.QDate(2020, 1, 13);Terra;41;8;6
+120;120;PyQt5.QtCore.QDate(2020, 1, 13);Aqua;252;38;36
+121;121;PyQt5.QtCore.QDate(2020, 1, 14);Suomi NPP;657;155;127
+122;122;PyQt5.QtCore.QDate(2020, 1, 14);NOAA-20;605;142;117
+123;123;PyQt5.QtCore.QDate(2020, 1, 14);Terra;46;15;14
+124;124;PyQt5.QtCore.QDate(2020, 1, 14);Aqua;21;5;5
+125;125;PyQt5.QtCore.QDate(2020, 1, 15);Suomi NPP;63;23;21
+126;126;PyQt5.QtCore.QDate(2020, 1, 15);NOAA-20;13;4;4
+127;127;PyQt5.QtCore.QDate(2020, 1, 15);Terra;0;0;0
+128;128;PyQt5.QtCore.QDate(2020, 1, 15);Aqua;22;8;4
+129;129;PyQt5.QtCore.QDate(2020, 1, 16);Suomi NPP;0;0;0
+130;130;PyQt5.QtCore.QDate(2020, 1, 16);NOAA-20;0;0;0
+131;131;PyQt5.QtCore.QDate(2020, 1, 16);Terra;0;0;0
+132;132;PyQt5.QtCore.QDate(2020, 1, 16);Aqua;0;0;0
+133;133;PyQt5.QtCore.QDate(2020, 1, 17);Suomi NPP;0;0;0
+134;134;PyQt5.QtCore.QDate(2020, 1, 17);NOAA-20;0;0;0
+135;135;PyQt5.QtCore.QDate(2020, 1, 17);Terra;0;0;0
+136;136;PyQt5.QtCore.QDate(2020, 1, 17);Aqua;0;0;0
+137;137;PyQt5.QtCore.QDate(2020, 1, 18);Suomi NPP;0;0;0
+138;138;PyQt5.QtCore.QDate(2020, 1, 18);NOAA-20;0;0;0
+139;139;PyQt5.QtCore.QDate(2020, 1, 18);Terra;0;0;0
+140;140;PyQt5.QtCore.QDate(2020, 1, 18);Aqua;0;0;0
+141;141;PyQt5.QtCore.QDate(2020, 1, 19);Suomi NPP;1;0;0
+142;142;PyQt5.QtCore.QDate(2020, 1, 19);NOAA-20;0;0;0
+143;143;PyQt5.QtCore.QDate(2020, 1, 19);Terra;0;0;0
+144;144;PyQt5.QtCore.QDate(2020, 1, 19);Aqua;0;0;0
+145;145;PyQt5.QtCore.QDate(2020, 1, 20);Suomi NPP;0;0;0
+146;146;PyQt5.QtCore.QDate(2020, 1, 20);NOAA-20;0;0;0
+147;147;PyQt5.QtCore.QDate(2020, 1, 20);Terra;0;0;0
+148;148;PyQt5.QtCore.QDate(2020, 1, 20);Aqua;0;0;0
+149;149;PyQt5.QtCore.QDate(2020, 1, 21);Suomi NPP;0;0;0
+150;150;PyQt5.QtCore.QDate(2020, 1, 21);NOAA-20;0;0;0
+151;151;PyQt5.QtCore.QDate(2020, 1, 21);Terra;0;0;0
+152;152;PyQt5.QtCore.QDate(2020, 1, 21);Aqua;0;0;0
+153;153;PyQt5.QtCore.QDate(2020, 1, 22);Suomi NPP;19;0;0
+154;154;PyQt5.QtCore.QDate(2020, 1, 22);NOAA-20;20;0;0
+155;155;PyQt5.QtCore.QDate(2020, 1, 22);Terra;0;0;0
+156;156;PyQt5.QtCore.QDate(2020, 1, 22);Aqua;7;1;0
+157;157;PyQt5.QtCore.QDate(2020, 1, 23);Suomi NPP;6;0;0
+158;158;PyQt5.QtCore.QDate(2020, 1, 23);NOAA-20;1;0;0
+159;159;PyQt5.QtCore.QDate(2020, 1, 23);Terra;2;0;0
+160;160;PyQt5.QtCore.QDate(2020, 1, 23);Aqua;0;0;0
+161;161;PyQt5.QtCore.QDate(2020, 1, 24);Suomi NPP;58;2;2
+162;162;PyQt5.QtCore.QDate(2020, 1, 24);NOAA-20;33;1;1
+163;163;PyQt5.QtCore.QDate(2020, 1, 24);Terra;0;0;0
+164;164;PyQt5.QtCore.QDate(2020, 1, 24);Aqua;11;0;0
+165;165;PyQt5.QtCore.QDate(2020, 1, 25);Suomi NPP;113;2;1
+166;166;PyQt5.QtCore.QDate(2020, 1, 25);NOAA-20;71;0;0
+167;167;PyQt5.QtCore.QDate(2020, 1, 25);Terra;18;0;0
+168;168;PyQt5.QtCore.QDate(2020, 1, 25);Aqua;7;0;0
+169;169;PyQt5.QtCore.QDate(2020, 1, 26);Suomi NPP;9;0;0
+170;170;PyQt5.QtCore.QDate(2020, 1, 26);NOAA-20;92;0;0
+171;171;PyQt5.QtCore.QDate(2020, 1, 26);Terra;6;0;0
+172;172;PyQt5.QtCore.QDate(2020, 1, 26);Aqua;3;0;0
+173;173;PyQt5.QtCore.QDate(2020, 1, 27);Suomi NPP;11;0;0
+174;174;PyQt5.QtCore.QDate(2020, 1, 27);NOAA-20;14;0;0
+175;175;PyQt5.QtCore.QDate(2020, 1, 27);Terra;0;0;0
+176;176;PyQt5.QtCore.QDate(2020, 1, 27);Aqua;5;0;0
+177;177;PyQt5.QtCore.QDate(2020, 1, 28);Suomi NPP;105;0;0
+178;178;PyQt5.QtCore.QDate(2020, 1, 28);NOAA-20;108;0;0
+179;179;PyQt5.QtCore.QDate(2020, 1, 28);Terra;7;0;0
+180;180;PyQt5.QtCore.QDate(2020, 1, 28);Aqua;0;0;0
+181;181;PyQt5.QtCore.QDate(2020, 1, 29);Suomi NPP;222;0;0
+182;182;PyQt5.QtCore.QDate(2020, 1, 29);NOAA-20;255;2;2
+183;183;PyQt5.QtCore.QDate(2020, 1, 29);Terra;4;0;0
+184;184;PyQt5.QtCore.QDate(2020, 1, 29);Aqua;39;0;0
+185;185;PyQt5.QtCore.QDate(2020, 1, 30);Suomi NPP;284;0;0
+186;186;PyQt5.QtCore.QDate(2020, 1, 30);NOAA-20;205;0;0
+187;187;PyQt5.QtCore.QDate(2020, 1, 30);Terra;19;0;0
+188;188;PyQt5.QtCore.QDate(2020, 1, 30);Aqua;2;0;0
+189;189;PyQt5.QtCore.QDate(2020, 1, 31);Suomi NPP;221;12;11
+190;190;PyQt5.QtCore.QDate(2020, 1, 31);NOAA-20;231;5;4
+191;191;PyQt5.QtCore.QDate(2020, 1, 31);Terra;37;1;0
+192;192;PyQt5.QtCore.QDate(2020, 1, 31);Aqua;67;2;2
+193;193;PyQt5.QtCore.QDate(2020, 2, 1);Suomi NPP;63;0;0
+194;194;PyQt5.QtCore.QDate(2020, 2, 1);NOAA-20;204;6;6
+195;195;PyQt5.QtCore.QDate(2020, 2, 1);Terra;40;1;1
+196;196;PyQt5.QtCore.QDate(2020, 2, 1);Aqua;13;1;1
+197;197;PyQt5.QtCore.QDate(2020, 2, 2);Suomi NPP;20;1;1
+198;198;PyQt5.QtCore.QDate(2020, 2, 2);NOAA-20;20;2;2
+199;199;PyQt5.QtCore.QDate(2020, 2, 2);Terra;0;0;0
+200;200;PyQt5.QtCore.QDate(2020, 2, 2);Aqua;0;0;0
+201;201;PyQt5.QtCore.QDate(2020, 2, 3);Suomi NPP;165;7;5
+202;202;PyQt5.QtCore.QDate(2020, 2, 3);NOAA-20;199;11;8
+203;203;PyQt5.QtCore.QDate(2020, 2, 3);Terra;2;1;1
+204;204;PyQt5.QtCore.QDate(2020, 2, 3);Aqua;19;1;1
+205;205;PyQt5.QtCore.QDate(2020, 2, 4);Suomi NPP;273;24;23
+206;206;PyQt5.QtCore.QDate(2020, 2, 4);NOAA-20;263;24;20
+207;207;PyQt5.QtCore.QDate(2020, 2, 4);Terra;42;7;6
+208;208;PyQt5.QtCore.QDate(2020, 2, 4);Aqua;10;2;2
+209;209;PyQt5.QtCore.QDate(2020, 2, 5);Suomi NPP;189;45;44
+210;210;PyQt5.QtCore.QDate(2020, 2, 5);NOAA-20;218;29;28
+211;211;PyQt5.QtCore.QDate(2020, 2, 5);Terra;3;1;1
+212;212;PyQt5.QtCore.QDate(2020, 2, 5);Aqua;40;7;7
+213;213;PyQt5.QtCore.QDate(2020, 2, 6);Suomi NPP;67;23;21
+214;214;PyQt5.QtCore.QDate(2020, 2, 6);NOAA-20;34;14;14
+215;215;PyQt5.QtCore.QDate(2020, 2, 6);Terra;4;4;2
+216;216;PyQt5.QtCore.QDate(2020, 2, 6);Aqua;0;0;0
+217;217;PyQt5.QtCore.QDate(2020, 2, 7);Suomi NPP;196;128;108
+218;218;PyQt5.QtCore.QDate(2020, 2, 7);NOAA-20;272;193;179
+219;219;PyQt5.QtCore.QDate(2020, 2, 7);Terra;2;2;2
+220;220;PyQt5.QtCore.QDate(2020, 2, 7);Aqua;37;26;23
+221;221;PyQt5.QtCore.QDate(2020, 2, 8);Suomi NPP;0;0;0
+222;222;PyQt5.QtCore.QDate(2020, 2, 8);NOAA-20;0;0;0
+223;223;PyQt5.QtCore.QDate(2020, 2, 8);Terra;1;1;1
+224;224;PyQt5.QtCore.QDate(2020, 2, 8);Aqua;0;0;0
+225;225;PyQt5.QtCore.QDate(2020, 2, 9);Suomi NPP;0;0;0
+226;226;PyQt5.QtCore.QDate(2020, 2, 9);NOAA-20;0;0;0
+227;227;PyQt5.QtCore.QDate(2020, 2, 9);Terra;0;0;0
+228;228;PyQt5.QtCore.QDate(2020, 2, 9);Aqua;0;0;0
+229;229;PyQt5.QtCore.QDate(2020, 2, 10);Suomi NPP;0;0;0
+230;230;PyQt5.QtCore.QDate(2020, 2, 10);NOAA-20;0;0;0
+231;231;PyQt5.QtCore.QDate(2020, 2, 10);Terra;0;0;0
+232;232;PyQt5.QtCore.QDate(2020, 2, 10);Aqua;0;0;0
+233;233;PyQt5.QtCore.QDate(2020, 2, 11);Suomi NPP;0;0;0
+234;234;PyQt5.QtCore.QDate(2020, 2, 11);NOAA-20;0;0;0
+235;235;PyQt5.QtCore.QDate(2020, 2, 11);Terra;0;0;0
+236;236;PyQt5.QtCore.QDate(2020, 2, 11);Aqua;0;0;0
+237;237;PyQt5.QtCore.QDate(2020, 2, 12);Suomi NPP;0;0;0
+238;238;PyQt5.QtCore.QDate(2020, 2, 12);NOAA-20;0;0;0
+239;239;PyQt5.QtCore.QDate(2020, 2, 12);Terra;0;0;0
+240;240;PyQt5.QtCore.QDate(2020, 2, 12);Aqua;0;0;0
+241;241;PyQt5.QtCore.QDate(2020, 2, 13);Suomi NPP;0;0;0
+242;242;PyQt5.QtCore.QDate(2020, 2, 13);NOAA-20;0;0;0
+243;243;PyQt5.QtCore.QDate(2020, 2, 13);Terra;0;0;0
+244;244;PyQt5.QtCore.QDate(2020, 2, 13);Aqua;0;0;0
+245;245;PyQt5.QtCore.QDate(2020, 2, 14);Suomi NPP;0;0;0
+246;246;PyQt5.QtCore.QDate(2020, 2, 14);NOAA-20;1;1;1
+247;247;PyQt5.QtCore.QDate(2020, 2, 14);Terra;0;0;0
+248;248;PyQt5.QtCore.QDate(2020, 2, 14);Aqua;0;0;0
+249;249;PyQt5.QtCore.QDate(2020, 2, 15);Suomi NPP;0;0;0
+250;250;PyQt5.QtCore.QDate(2020, 2, 15);NOAA-20;0;0;0
+251;251;PyQt5.QtCore.QDate(2020, 2, 15);Terra;0;0;0
+252;252;PyQt5.QtCore.QDate(2020, 2, 15);Aqua;0;0;0
+253;253;PyQt5.QtCore.QDate(2020, 2, 16);Suomi NPP;0;0;0
+254;254;PyQt5.QtCore.QDate(2020, 2, 16);NOAA-20;0;0;0
+255;255;PyQt5.QtCore.QDate(2020, 2, 16);Terra;0;0;0
+256;256;PyQt5.QtCore.QDate(2020, 2, 16);Aqua;0;0;0
+257;257;PyQt5.QtCore.QDate(2020, 2, 17);Suomi NPP;0;0;0
+258;258;PyQt5.QtCore.QDate(2020, 2, 17);NOAA-20;0;0;0
+259;259;PyQt5.QtCore.QDate(2020, 2, 17);Terra;0;0;0
+260;260;PyQt5.QtCore.QDate(2020, 2, 17);Aqua;0;0;0
+261;261;PyQt5.QtCore.QDate(2020, 2, 18);Suomi NPP;0;0;0
+262;262;PyQt5.QtCore.QDate(2020, 2, 18);NOAA-20;2;2;2
+263;263;PyQt5.QtCore.QDate(2020, 2, 18);Terra;0;0;0
+264;264;PyQt5.QtCore.QDate(2020, 2, 18);Aqua;0;0;0
+265;265;PyQt5.QtCore.QDate(2020, 2, 19);Suomi NPP;0;0;0
+266;266;PyQt5.QtCore.QDate(2020, 2, 19);NOAA-20;0;0;0
+267;267;PyQt5.QtCore.QDate(2020, 2, 19);Terra;0;0;0
+268;268;PyQt5.QtCore.QDate(2020, 2, 19);Aqua;0;0;0
+269;269;PyQt5.QtCore.QDate(2020, 2, 20);Suomi NPP;0;0;0
+270;270;PyQt5.QtCore.QDate(2020, 2, 20);NOAA-20;0;0;0
+271;271;PyQt5.QtCore.QDate(2020, 2, 20);Terra;0;0;0
+272;272;PyQt5.QtCore.QDate(2020, 2, 20);Aqua;0;0;0
+273;273;PyQt5.QtCore.QDate(2020, 2, 21);Suomi NPP;4;4;4
+274;274;PyQt5.QtCore.QDate(2020, 2, 21);NOAA-20;0;0;0
+275;275;PyQt5.QtCore.QDate(2020, 2, 21);Terra;0;0;0
+276;276;PyQt5.QtCore.QDate(2020, 2, 21);Aqua;0;0;0
+277;277;PyQt5.QtCore.QDate(2020, 2, 22);Suomi NPP;33;33;31
+278;278;PyQt5.QtCore.QDate(2020, 2, 22);NOAA-20;22;22;21
+279;279;PyQt5.QtCore.QDate(2020, 2, 22);Terra;1;1;1
+280;280;PyQt5.QtCore.QDate(2020, 2, 22);Aqua;0;0;0
+281;281;PyQt5.QtCore.QDate(2020, 2, 23);Suomi NPP;31;31;28
+282;282;PyQt5.QtCore.QDate(2020, 2, 23);NOAA-20;15;15;13
+283;283;PyQt5.QtCore.QDate(2020, 2, 23);Terra;1;1;1
+284;284;PyQt5.QtCore.QDate(2020, 2, 23);Aqua;2;2;2
+285;285;PyQt5.QtCore.QDate(2020, 2, 24);Suomi NPP;0;0;0
+286;286;PyQt5.QtCore.QDate(2020, 2, 24);NOAA-20;12;12;11
+287;287;PyQt5.QtCore.QDate(2020, 2, 24);Terra;0;0;0
+288;288;PyQt5.QtCore.QDate(2020, 2, 24);Aqua;0;0;0
+289;289;PyQt5.QtCore.QDate(2020, 2, 25);Suomi NPP;0;0;0
+290;290;PyQt5.QtCore.QDate(2020, 2, 25);NOAA-20;0;0;0
+291;291;PyQt5.QtCore.QDate(2020, 2, 25);Terra;0;0;0
+292;292;PyQt5.QtCore.QDate(2020, 2, 25);Aqua;0;0;0
+293;293;PyQt5.QtCore.QDate(2020, 2, 26);Suomi NPP;4;0;0
+294;294;PyQt5.QtCore.QDate(2020, 2, 26);NOAA-20;3;0;0
+295;295;PyQt5.QtCore.QDate(2020, 2, 26);Terra;0;0;0
+296;296;PyQt5.QtCore.QDate(2020, 2, 26);Aqua;0;0;0
+297;297;PyQt5.QtCore.QDate(2020, 2, 27);Suomi NPP;1;1;1
+298;298;PyQt5.QtCore.QDate(2020, 2, 27);NOAA-20;0;0;0
+299;299;PyQt5.QtCore.QDate(2020, 2, 27);Terra;2;2;2
+300;300;PyQt5.QtCore.QDate(2020, 2, 27);Aqua;0;0;0
+301;301;PyQt5.QtCore.QDate(2020, 2, 28);Suomi NPP;28;15;15
+302;302;PyQt5.QtCore.QDate(2020, 2, 28);NOAA-20;13;9;9
+303;303;PyQt5.QtCore.QDate(2020, 2, 28);Terra;0;0;0
+304;304;PyQt5.QtCore.QDate(2020, 2, 28);Aqua;4;4;3
+305;305;PyQt5.QtCore.QDate(2020, 2, 29);Suomi NPP;36;4;4
+306;306;PyQt5.QtCore.QDate(2020, 2, 29);NOAA-20;40;9;9
+307;307;PyQt5.QtCore.QDate(2020, 2, 29);Terra;6;0;0
+308;308;PyQt5.QtCore.QDate(2020, 2, 29);Aqua;0;0;0

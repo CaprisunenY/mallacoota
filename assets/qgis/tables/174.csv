@@ -1,0 +1,7 @@
+﻿ID;fid;code;classe;pixels;surface_ha
+1;1;1;Faible à moyenne · Gain négatif;1628;65.12
+2;2;2;Faible à moyenne · Gain de 0 à <0,15;6441;257.64
+3;3;3;Faible à moyenne · Gain ≥ 0,15;918097;36723.88
+4;4;4;Forte à canopée brûlée · Gain négatif;354;14.16
+5;5;5;Forte à canopée brûlée · Gain de 0 à <0,15;2823;112.92
+6;6;6;Forte à canopée brûlée · Gain ≥ 0,15;1835888;73435.52

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Mallacoota après le feu · Atlas interactif</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="eyebrow">
+        <span class="location"><span class="pin" aria-hidden="true"></span> Victoria · Australie</span>
+        <span class="period">Snowy Complex · 2019–2020</span>
+      </div>
+      <h1>Mallacoota après le feu</h1>
+      <p class="lede">La végétation a-t-elle retrouvé son niveau d’avant le feu en 2025&nbsp;?</p>
+      <p>GALY Celyan · Master 1 Géomatique et Modélisation Spatiale · Aix-Marseille Université</p>
+    </header>
+
+    <section class="finding" aria-label="Résultat principal">
+      <div>
+        <h2>En 2025, les deux indices racontent des histoires différentes</h2>
+        <p id="finding-note"></p>
+      </div>
+      <div id="finding-values" class="finding-values"></div>
+      <a href="#trajectoires" id="trajectory-link">Voir les trajectoires et les témoins</a>
+    </section>
+
+    <nav class="views" aria-label="Vues de la carte">
+      <button type="button" data-view="recovery" aria-pressed="true"><span class="viewmark recovery"></span>Reprise 2019–2025</button>
+      <button type="button" data-view="compare" aria-pressed="false"><span class="viewmark compare"></span>Avant / après</button>
+      <button type="button" data-view="coverage" aria-pressed="false"><span class="viewmark coverage"></span>Couverture 2026</button>
+      <details class="context-menu" id="context-menu">
+        <summary>Explorer le contexte</summary>
+        <div>
+          <button type="button" data-view="severity" aria-pressed="false"><span class="viewmark severity"></span>Sévérité</button>
+          <button type="button" data-view="relief" aria-pressed="false"><span class="viewmark relief"></span>Relief</button>
+          <button type="button" data-view="vegetation" aria-pressed="false"><span class="viewmark vegetation"></span>Végétation</button>
+          <button type="button" data-view="fire" aria-pressed="false"><span class="viewmark fire"></span>Feux actifs</button>
+          <button type="button" data-view="qgis" aria-pressed="false"><span class="viewmark vegetation"></span>Couches QGIS</button>
+        </div>
+      </details>
+    </nav>
+
+    <div class="workspace">
+      <section class="map-card" aria-labelledby="view-title">
+        <div class="cardhead">
+          <div>
+            <h2 id="view-title">Écart au niveau de 2019</h2>
+            <p id="view-subtitle"></p>
+          </div>
+          <div class="toggles">
+            <label class="checkbox"><input id="grid-toggle" type="checkbox" checked> Mailles 1 km</label>
+            <label class="checkbox"><input id="hydro-toggle" type="checkbox"> Hydrographie</label>
+          </div>
+        </div>
+        <div class="options" id="options" hidden>
+          <div class="compare-input" id="compare-controls" hidden>
+            <label>Image à gauche<select id="left-date"></select></label>
+            <label>Image à droite<select id="right-date"></select></label>
+          </div>
+          <label id="recovery-controls" hidden>Indicateur cartographié<select id="change"></select></label>
+          <div id="qgis-controls" hidden>
+            <label for="qgis-layer">Couche QGIS</label>
+            <select id="qgis-layer"></select>
+          </div>
+          <div class="time-controls" id="fire-controls" hidden>
+            <button type="button" id="play">Lire</button>
+            <label for="day">Date des détections</label>
+            <input type="range" id="day" min="0" max="76" value="20">
+            <output id="day-label" for="day"></output>
+          </div>
+        </div>
+        <div class="map" id="map">
+          <canvas id="map-canvas" role="img" aria-label="Carte du secteur de Mallacoota" aria-describedby="map-instructions"></canvas>
+          <p class="sr-only" id="map-instructions">Sélectionner une maille par clic ou dans le volet latéral. Les boutons permettent de zoomer et de revenir à l’emprise.</p>
+          <div id="paired-labels" class="paired-labels" aria-hidden="true" hidden>
+            <span>NDVI <small>Végétation</small></span>
+            <span>NDMI <small>Humidité spectrale</small></span>
+          </div>
+          <div class="divider" id="divider" tabindex="0" role="slider" aria-label="Curseur de comparaison des images" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" hidden><span aria-hidden="true">↔</span></div>
+          <div class="date-overlay left" id="left-label" hidden></div>
+          <div class="date-overlay right" id="right-label" hidden></div>
+          <div class="map-actions">
+            <button type="button" id="plus" aria-label="Zoom avant">+</button>
+            <button type="button" id="minus" aria-label="Zoom arrière">−</button>
+            <button type="button" id="reset" aria-label="Revenir à l’emprise">⌂</button>
+          </div>
+          <div class="north" aria-label="Nord" title="Nord de la grille"><span aria-hidden="true">N</span><i aria-hidden="true"></i></div>
+          <div class="scale" id="scale" aria-label="Échelle"></div>
+          <div class="tooltip" id="tooltip" hidden></div>
+        </div>
+        <div class="legend" id="legend" aria-label="Légende"></div>
+        <p class="map-note" id="map-note"></p>
+        <details class="series" id="qgis-tables" hidden>
+          <summary>Tables attributaires QGIS</summary>
+          <label for="qgis-table">Table</label>
+          <select id="qgis-table"></select>
+          <p><a id="qgis-csv" download>Télécharger le CSV complet</a></p>
+          <div id="qgis-preview" tabindex="0"></div>
+        </details>
+      </section>
+
+      <aside class="feature-card" aria-labelledby="feature-title">
+        <div class="feature-top">
+          <h2 id="feature-title">Maille sélectionnée</h2>
+          <select id="cell-select" aria-label="Sélectionner une maille"></select>
+        </div>
+        <div class="jump">
+          <label for="sector-select">Secteurs à parcourir</label>
+          <select id="sector-select"><option value="">Choisir un secteur</option></select>
+          <p id="sector-note" class="small-note" hidden></p>
+        </div>
+        <div class="metrics" id="metrics" aria-live="polite"></div>
+        <p class="small-note" id="cell-support"></p>
+        <div class="chart-section">
+          <div class="chart-top">
+            <h3>Végétation</h3>
+            <div class="segmented" aria-label="Indice de la courbe">
+              <button type="button" data-index="NDVI" aria-pressed="true">NDVI</button>
+              <button type="button" data-index="NDMI" aria-pressed="false">NDMI</button>
+            </div>
+          </div>
+          <div id="graph-wrap">
+            <canvas id="graph" role="img" aria-describedby="graph-note"></canvas>
+          </div>
+          <p class="small-note" id="graph-note"></p>
+          <details class="series">
+            <summary>Valeurs par année</summary>
+            <table><thead><tr><th scope="col">Année</th><th scope="col">Indice</th><th scope="col">Pixels valides</th></tr></thead>
+            <tbody id="series-data"></tbody></table>
+          </details>
+        </div>
+        <details class="climate">
+          <summary>Pluie de janvier</summary>
+          <p class="small-note">Cumuls mensuels moyens dans l’emprise (mm), Bureau of Meteorology.</p>
+          <div id="rain"></div>
+        </details>
+      </aside>
+    </div>
+
+    <section class="trajectory-card" id="trajectoires" aria-labelledby="trajectory-title">
+      <div class="cardhead">
+        <div>
+          <h2 id="trajectory-title">Trajectoires par sévérité et témoins</h2>
+          <p>Variation depuis l’été 2019 sur les mêmes pixels.</p>
+        </div>
+      </div>
+      <div class="trajectory-choices">
+        <label>Sévérité de la zone brûlée<select id="trajectory-severity"></select></label>
+        <label>Indice<select id="trajectory-index"><option value="NDVI">NDVI</option><option value="NDMI">NDMI</option></select></label>
+      </div>
+      <div class="trajectory-legend" id="trajectory-legend"></div>
+      <div id="trajectory-wrap"><canvas id="trajectory-graph" role="img" aria-describedby="trajectory-note"></canvas></div>
+      <p class="small-note trajectory-note" id="trajectory-note"></p>
+      <details class="trajectory-table">
+        <summary>Lire les valeurs de la comparaison</summary>
+        <table><thead><tr><th scope="col">Année</th><th scope="col">Secteurs brûlés</th><th scope="col">Témoins</th></tr></thead>
+          <tbody id="trajectory-data"></tbody></table>
+      </details>
+    </section>
+
+    <details class="sources">
+      <summary>Sources et méthode</summary>
+      <ul>
+        <li>La référence du Victoria utilise elle aussi des indices Sentinel‑2 pour classer la sévérité dans les couverts ligneux. L’accord avec cette carte renseigne sur les méthodes de détection. <a href="https://discover.data.vic.gov.au/dataset/fire-severity-map-of-the-major-fires-in-gippsland-and-north-east-victoria-in-2019-20-version-1-">DataVic · carte de sévérité 2019–2020</a>.</li>
+        <li>Le NDVI renseigne sur la verdure et le NDMI sur l’humidité spectrale. Le retour à une valeur d’indice renseigne sur le signal satellitaire. La structure et la composition forestières demandent d’autres observations. <a href="https://sentiwiki.copernicus.eu/web/s2-products">Copernicus Sentinel‑2 L2A</a>.</li>
+        <li><a href="https://firms2.modaps.eosdis.nasa.gov/download/">NASA FIRMS</a>. La carte de chronologie montre les détections Suomi NPP VIIRS de type feu de végétation présumé, de confiance nominale ou élevée. Les passages peuvent détecter le même secteur plusieurs fois.</li>
+        <li><a href="https://www.environment.vic.gov.au/biodiversity/spatial-data-foundation">DataVic · végétation EVC modélisée en 2005</a> et <a href="https://discover.data.vic.gov.au/dataset/vicmap-hydro">Vicmap Hydro</a>. Catégories de végétation regroupées par famille cartographique. Données de l’État du Victoria.</li>
+        <li><a href="https://www.bom.gov.au/climate/austmaps/metadata-monthly-rainfall.shtml">Bureau of Meteorology · AGCD</a>, grille à 0,05°. Les cumuls décrivent le mois de janvier entier.</li>
+      </ul>
+    </details>
+  </main>
+  <script src="assets/data.js"></script>
+  <script src="assets/qgis/catalogue.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
+
+

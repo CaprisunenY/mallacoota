@@ -6,8 +6,10 @@
   const map = $("map"), canvas = $("map-canvas"), chart = $("graph"), ctx = canvas.getContext("2d");
   const trajectoryChart = $("trajectory-graph");
   const days = data.firms.daily;
-  const project = window.UPPER_YARRA;
-  const projectLayers = new Map((project?.layers ?? []).map((layer) => [layer.id, layer]));
+  let project = window.UPPER_YARRA ?? null;
+  let projectLayers = new Map((project?.layers ?? []).map((layer) => [layer.id, layer]));
+  let projectControlsBound = false;
+  let projectCataloguePromise = null;
   const cells = new Map(data.cells.map(([id, values, polygons]) => [id, {
     id, values, path: polygonPath(polygons), box: bounds(polygons),
   }]));
@@ -18,12 +20,22 @@
   const displayDate = (day) => dayFormat.format(new Date(day + "T00:00:00Z"));
   const photos = new Map(data.photos.map((p) => [p.date, p]));
   const changes = new Map(data.changes.map((p) => [p.key, p]));
+  const photos2023 = data.photos.filter((p) => p.date.startsWith("2023-"));
+  const indices = window.MALLACOOTA_INDICES ?? null;
+  const indexBase = "assets/indices/";
+  const indexScales = indices?.scales ?? {};
+  const indexDates = indices?.dates ?? {};
+  const studyPixels = Number(indices?.studyPixels) || null;
+  const indexDefinitions = {
+    NDVI: "NDVI = (B8 − B4) / (B8 + B4) : contraste proche infrarouge / rouge, associé à la vigueur végétale.",
+    NDMI: "NDMI = (B8A − B11) / (B8A + B11) : proche infrarouge étroit / infrarouge moyen, associé à l’humidité de la canopée.",
+  };
   const initDay = Math.max(0, days.findIndex(([day]) => day === "2020-01-04"));
   const state = {
-    mode: "recovery", index: "NDVI", left: "2019-11-21", right: "2020-01-30", split: .5,
+    mode: "compare", index: "NDVI", compareIndex: "photo", recoveryIndex: "both", left: "2019-11-21", right: "2020-01-30", split: .5,
     selected: cells.get(data.default), hover: null, grid: $("grid-toggle").checked, hydro: false, change: "ecart-2025",
     zoom: 1, x: 0, y: 0, day: initDay, play: null, frame: false, drag: null,
-    projectLayer: [...projectLayers.values()].find((layer) => layer.image)?.id,
+    projectLayer: [...projectLayers.values()].find((layer) => layer.image)?.id ?? null,
   };
   const layers = {};
   const outline = polygonPath(data.zone_etude);
@@ -31,22 +43,147 @@
   const cellGrid = new Path2D();
   for (const c of cells.values()) cellGrid.addPath(c.path);
 
-  const images = [data.hill, data.severity, data.slope, data.vegetation.img, data.water, data.coverage.image,
-    ...data.photos.map((x) => x.img), ...data.changes.flatMap((x) => Object.values(x.images))];
+  const changeCopy = {
+    "perte-2020": {
+      label: "Perte saisonnière · février 2019 → janvier 2020",
+      formula: "13 février 2019 − 30 janvier 2020",
+      positive: "perte saisonnière",
+      negative: "hausse",
+    },
+    "reprise-2025": {
+      label: "Reprise depuis janvier 2020",
+      formula: "2 février 2025 − 30 janvier 2020",
+      positive: "reprise",
+      negative: "baisse",
+    },
+    "ecart-2025": {
+      label: "Écart à la référence de février 2019",
+      formula: "2 février 2025 − 13 février 2019",
+      positive: "hausse",
+      negative: "baisse",
+    },
+  };
+  const changeLabel = (item) => changeCopy[item.key]?.label ?? item.label;
+  const changeFormula = (item) => changeCopy[item.key]?.formula ?? item.formula;
+  const supportPixels = data.trajectories.find((point) => point.zone === "Emprise" && point.annee === 2019)?.pixels_valides;
+
+  function indexEntry(day, index) {
+    const entry = indexDates?.[day]?.[index];
+    if (!entry?.file) return null;
+    const file = String(entry.file).replace(/^\/+/, "");
+    const validPixels = entry.validPixels === null || entry.validPixels === undefined ? null : Number(entry.validPixels);
+    return {
+      src: indexBase + file,
+      validPixels: Number.isFinite(validPixels) ? validPixels : null,
+    };
+  }
+
+  function compareSource(day) {
+    return state.compareIndex === "photo" ? photos.get(day)?.img ?? null : indexEntry(day, state.compareIndex)?.src ?? null;
+  }
+
+  function indexValidity(entry) {
+    if (entry?.validPixels === null || entry?.validPixels === undefined || !studyPixels) return null;
+    return entry.validPixels / studyPixels * 100;
+  }
+
+  function indexStops(index) {
+    const stops = indexScales?.[index]?.stops;
+    return Array.isArray(stops) ? stops : [];
+  }
+
+  function indexMode() {
+    return state.mode === "compare" && state.compareIndex !== "photo";
+  }
+
+  function normalizeProjectText(text) {
+    return String(text ?? "")
+      .replace(/Perte immédiate · novembre 2019 − janvier 2020/g, "Perte saisonnière · février 2019 − janvier 2020")
+      .replace(/Perte immédiate/g, "Perte saisonnière")
+      .replace(/novembre 2019 − janvier 2020/g, "février 2019 − janvier 2020");
+  }
+
   function loadImage(src) {
-    if (!src || layers[src]) return;
+    if (!src) return null;
+    if (layers[src]) return layers[src];
     const image = new Image();
-    image.addEventListener("load", queueMap);
-    image.addEventListener("error", queueMap);
+    image._status = "loading";
+    image.addEventListener("load", () => {
+      image._status = "loaded";
+      updateImageryStatus();
+      queueMap();
+    });
+    image.addEventListener("error", () => {
+      image._status = "error";
+      updateImageryStatus();
+      queueMap();
+    });
     layers[src] = image;
     image.src = src;
+    return image;
   }
-  for (const src of images) loadImage(src);
+
+  function activeImageSources() {
+    const sources = [];
+    if (state.mode === "compare") {
+      sources.push(compareSource(state.left), compareSource(state.right));
+    } else if (state.mode === "recovery") {
+      const item = changes.get(state.change);
+      if (item) {
+        for (const panel of panels()) sources.push(item.images[panel.index]);
+      }
+    } else if (state.mode === "severity") {
+      sources.push(data.severity);
+    } else if (state.mode === "relief") {
+      sources.push(data.slope, data.hill);
+    } else if (state.mode === "vegetation") {
+      sources.push(data.vegetation.img);
+    } else if (state.mode === "fire") {
+      sources.push(data.hill);
+    } else if (state.mode === "coverage") {
+      sources.push(data.coverage.image);
+    } else if (state.mode === "qgis") {
+      sources.push(data.hill, projectLayers.get(state.projectLayer)?.image);
+    }
+    if (state.hydro) sources.push(data.water);
+    return [...new Set(sources.filter(Boolean))];
+  }
+
+  function updateImageryStatus() {
+    const status = $("imagery-status");
+    if (!status) return;
+    const sources = activeImageSources();
+    const missingIndexDates = indexMode()
+      ? [state.left, state.right].filter((day) => !indexEntry(day, state.compareIndex))
+      : [];
+    const failed = sources.filter((src) => layers[src]?._status === "error");
+    const loading = sources.filter((src) => layers[src]?._status === "loading");
+    if (missingIndexDates.length) {
+      status.hidden = false;
+      status.textContent = state.compareIndex + " indisponible pour " +
+        missingIndexDates.map(compareLabel).join(" et ") + ". Vérifiez le manifeste et les fichiers d’indices.";
+      status.dataset.state = "error";
+    } else if (failed.length) {
+      status.hidden = false;
+      status.textContent = failed.length === sources.length
+        ? "Imagerie indisponible pour cette vue. La carte et les contours restent consultables ; vérifiez la présence des fichiers PNG dans assets/."
+        : "Une partie de l’imagerie n’a pas pu être chargée. Les contours et les autres couches restent consultables.";
+      status.dataset.state = "error";
+    } else if (loading.length) {
+      status.hidden = false;
+      status.textContent = "Chargement de l’imagerie demandée…";
+      status.dataset.state = "loading";
+    } else {
+      status.hidden = true;
+      status.textContent = "";
+      delete status.dataset.state;
+    }
+  }
 
   const headers = {
     severity: ["Sévérité du feu", "Classes officielles du Victoria · saison 2019–2020"],
-    compare: ["Comparer deux acquisitions", "Fais glisser la séparation pour comparer les images Sentinel‑2 en couleurs naturelles."],
-    recovery: ["Écart au niveau de 2019", ""],
+    compare: ["Comparer deux acquisitions", "Couleurs naturelles, NDVI ou NDMI sur les deux mêmes dates ; faites glisser le curseur."],
+    recovery: ["Écarts d’indices", "Trois périodes, deux indices et un support commun de pixels valides."],
     relief: ["Relief et pentes", "Pente en degrés · modèle de terrain Vicmap"],
     vegetation: ["Végétation écologique", "Groupes de végétation indigène du Victoria · données EVC modélisées en 2005"],
     fire: ["Chronologie des détections", "Suomi NPP · une journée UTC à la fois"],
@@ -88,6 +225,9 @@
   function panels() {
     const w = map.clientWidth, h = map.clientHeight;
     if (state.mode !== "recovery") return [{ x: 0, y: 0, w, h }];
+    if (state.recoveryIndex !== "both") {
+      return [{ x: 0, y: 0, w, h, index: state.recoveryIndex }];
+    }
     const side = w >= 560, gap = 1;
     const width = side ? (w - gap) / 2 : w;
     const height = side ? h : (h - gap) / 2;
@@ -111,9 +251,8 @@
   }
 
   function image(src, opacity = 1, rect = [0, 0, data.width, data.height]) {
-    loadImage(src);
-    const current = layers[src];
-    if (current?.complete && current.naturalWidth > 0) {
+    const current = loadImage(src);
+    if (current && (current._status === "loaded" || (current.complete && current.naturalWidth > 0))) {
       ctx.globalAlpha = opacity;
       ctx.drawImage(current, ...rect);
       ctx.globalAlpha = 1;
@@ -123,15 +262,21 @@
   function drawProjectLayer() {
     const layer = projectLayers.get(state.projectLayer);
     image(data.hill, .6);
-    if (!layer?.image) return;
+    if (!layer?.image) {
+      $("map-note").hidden = false;
+      $("map-note").textContent = projectCataloguePromise
+        ? "Chargement du catalogue QGIS…"
+        : "Catalogue QGIS indisponible ou aucune couche image disponible. Les autres vues restent accessibles.";
+      return;
+    }
     const [x0, y0, x1, y1] = project.extent;
     const xScale = data.width / data.worldWidth;
     const yScale = data.height / 46720;
     image(layer.image, 1, [(x0 - 707420) * xScale, (5866020 - y1) * yScale,
       (x1 - x0) * xScale, (y1 - y0) * yScale]);
     const source = layers[layer.image];
-    $("map-note").textContent = !source.complete ? "Chargement de la couche…" :
-      source.naturalWidth ? layer.groups.join(" › ") : "Impossible de charger la couche.";
+    $("map-note").textContent = source?._status === "loading" ? "Chargement de la couche…" :
+      source?._status === "error" ? "Impossible de charger la couche." : normalizeProjectText(layer.groups.join(" › "));
   }
 
   function withClip(scale, ox, oy, left, right, draw) {
@@ -224,14 +369,15 @@
 
   function renderMap() {
     state.frame = false;
-    const dual = state.mode === "recovery";
+    const recovery = state.mode === "recovery";
+    const dual = recovery && state.recoveryIndex === "both";
     map.classList.toggle("stacked", dual && map.clientWidth < 560);
     const { w, h } = setupCanvas(canvas);
     const [scale, ox, oy] = viewTransform();
     if (w < 1 || h < 1) return;
     ctx.fillStyle = "#e4e8da";
     ctx.fillRect(0, 0, w, h);
-    if (dual) {
+    if (recovery) {
       const overlay = changes.get(state.change);
       ctx.fillStyle = "#87988a";
       ctx.fillRect(0, 0, w, h);
@@ -253,39 +399,40 @@
       }
     } else if (state.mode === "compare") {
       const split = w * state.split;
-      withClip(scale, ox, oy, 0, split, () => { hatchedArea(); image(photos.get(state.left)?.img); });
-      withClip(scale, ox, oy, split, w, () => { hatchedArea(); image(photos.get(state.right)?.img); });
+      withClip(scale, ox, oy, 0, split, () => { hatchedArea(); image(compareSource(state.left)); });
+      withClip(scale, ox, oy, split, w, () => { hatchedArea(); image(compareSource(state.right)); });
     }
-    if (!dual) {
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.scale(scale, scale);
-    if (state.mode !== "compare") {
-      if (state.mode === "fire") {
-        image(data.hill, .78);
-        fireOverlay(scale);
-      } else if (state.mode === "qgis") {
-        drawProjectLayer();
-      } else {
-        hatchedArea();
-        if (state.mode === "severity") image(data.severity);
-        if (state.mode === "vegetation") image(data.vegetation.img);
-        if (state.mode === "coverage") image(data.coverage.image);
-        if (state.mode === "relief") {
-          image(data.slope);
-          image(data.hill, .23);
+    if (!recovery) {
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(scale, scale);
+      if (state.mode !== "compare") {
+        if (state.mode === "fire") {
+          image(data.hill, .78);
+          fireOverlay(scale);
+        } else if (state.mode === "qgis") {
+          drawProjectLayer();
+        } else {
+          hatchedArea();
+          if (state.mode === "severity") image(data.severity);
+          if (state.mode === "vegetation") image(data.vegetation.img);
+          if (state.mode === "coverage") image(data.coverage.image);
+          if (state.mode === "relief") {
+            image(data.slope);
+            image(data.hill, .23);
+          }
         }
       }
-    }
-    if (state.hydro) image(data.water);
-    fiducials(scale);
-    ctx.restore();
+      if (state.hydro) image(data.water);
+      fiducials(scale);
+      ctx.restore();
     }
     const metresPerPx = data.worldWidth / data.width / scale;
     const choices = [500, 1000, 2000, 5000, 10000, 20000];
     const distance = choices.filter((d) => d / metresPerPx <= 115).at(-1) || 500;
     $("scale").style.width = distance / metresPerPx + "px";
     $("scale").textContent = distance >= 1000 ? (distance / 1000) + " km" : distance + " m";
+    updateImageryStatus();
   }
 
   function queueMap() {
@@ -294,9 +441,9 @@
     window.requestAnimationFrame(renderMap);
   }
 
-  function legend(items) {
+  function legend(items, note) {
     const entries = state.hydro ? [...items, ["Cours d’eau et plans d’eau", "#2f7299"]] : items;
-    $("legend").replaceChildren(...entries.map(([name, color, css]) => {
+    const nodes = entries.map(([name, color, css]) => {
       const span = document.createElement("span");
       const swatch = document.createElement("i");
       if (css) swatch.className = css;
@@ -304,13 +451,47 @@
       swatch.setAttribute("aria-hidden", "true");
       span.append(swatch, name);
       return span;
-    }));
+    });
+    if (note) {
+      const paragraph = document.createElement("p");
+      paragraph.className = "legend-note";
+      paragraph.textContent = note;
+      nodes.push(paragraph);
+    }
+    $("legend").replaceChildren(...nodes);
+  }
+
+  function setCompareLegend() {
+    const transparent = ["Transparence · aucune observation valide", null, "transparent"];
+    if (!indexMode()) {
+      legend([
+        ["Couleurs naturelles · observation Sentinel‑2", "#758e75"], transparent,
+        ["Limite de l’emprise", null, "line"],
+      ], "Les images sont affichées sans interpolation de valeurs. Les zones transparentes ne sont pas interprétées.");
+      return;
+    }
+    const stops = indexStops(state.compareIndex);
+    const entries = stops.map(([value, color]) => [
+      Number.isFinite(Number(value)) ? valueText(Number(value)) : String(value), color,
+    ]);
+    entries.push(transparent);
+    const left = indexValidity(indexEntry(state.left, state.compareIndex));
+    const right = indexValidity(indexEntry(state.right, state.compareIndex));
+    const rate = (value) => value === null ? "non fourni" : valueText(value, " %");
+    legend(entries, state.compareIndex + " · même échelle pour les deux dates. " +
+      (indexDefinitions[state.compareIndex] ?? "") +
+      " Taux de pixels valides dans l’emprise : gauche " + rate(left) + " · droite " + rate(right) +
+      (studyPixels ? " (étude : " + number.format(studyPixels) + " pixels)." : ".") +
+      " Les supports peuvent différer ; le curseur compare des observations, tandis que les écarts d’indices sont calculés sur un masque commun.");
   }
 
   function setLegend() {
     const missing = ["Sans observation", null, "hatch"];
     const item = changes.get(state.change);
     switch (state.mode) {
+      case "compare":
+        setCompareLegend();
+        break;
       case "severity":
         legend([
           ["Non classé", "#656b6e"], ["Non brûlé", "#a7ba9c"], ["Faible", "#ead897"], ["Moyenne", "#edaa61"],
@@ -319,10 +500,22 @@
         break;
       case "recovery": {
         const limit = item.limit;
+        const copy = changeCopy[item.key];
         const extrema = [-limit, -limit / 2, 0, limit / 2, limit];
+        const sign = (extent) => extent < 0 ? copy.negative : extent > 0 ? copy.positive : "stable";
+        const palette = item.key === "perte-2020" ? [...item.colors].reverse() : item.colors;
+        const indexNote = state.recoveryIndex === "both" ? "NDVI et NDMI" : state.recoveryIndex;
+        const supportNote = item.key === "perte-2020" && supportPixels
+          ? " Support commun : " + number.format(supportPixels) + " pixels valides NDVI et NDMI."
+          : "";
+        const convention = item.key === "perte-2020"
+          ? "Convention : rouge = baisse, vert = hausse, quelle que soit la formule. La perte saisonnière est positive ; sa palette est inversée pour que la baisse apparaisse en rouge."
+          : "Convention : rouge = baisse, vert = hausse, quelle que soit la formule. Les valeurs négatives sont en rouge, les positives en vert.";
         legend([...extrema.map((extent, i) => [
-          (i === 0 ? "≤ " : i === 4 ? "≥ " : "") + valueText(extent, "", true), item.colors[i],
-        ]), ["Hors support commun", null, "hatch"]]);
+          (i === 0 ? "≤ " : i === 4 ? "≥ " : "") + valueText(extent, "", true) + " · " + sign(extent),
+          palette[i],
+        ]), ["Hors support commun", null, "hatch"]],
+        indexNote + " · " + convention + supportNote);
         break;
       }
       case "coverage":
@@ -339,7 +532,9 @@
         legend([["Détection thermique", null, "firepoint"], ["Périmètre", null, "line"]]);
         break;
       case "qgis":
-        legend(projectLayers.get(state.projectLayer)?.legend ?? []);
+        legend(projectLayers.size
+          ? (projectLayers.get(state.projectLayer)?.legend ?? [])
+          : [[projectCataloguePromise ? "Chargement du catalogue QGIS…" : "Catalogue QGIS indisponible", null, "hatch"]]);
         break;
       default:
         legend([missing, ["Limite de l’emprise", null, "line"]]);
@@ -347,15 +542,79 @@
   }
 
   function compareLabel(day) {
-    return displayDate(day) + (photos.get(day)?.partiel ? " · tuile partielle" : "");
+    const rank = photos2023.findIndex((photo) => photo.date === day);
+    const acquisition = rank >= 0 ? "Acquisition " + (rank + 1) + "/" + photos2023.length + " · " : "";
+    return acquisition + displayDate(day) + (photos.get(day)?.partiel ? " · tuile partielle" : "");
+  }
+
+  function compareStory() {
+    const pair = [state.left, state.right].join("|");
+    const media = indexMode()
+      ? state.compareIndex + " · même échelle pour les deux dates. Le curseur compare deux observations ; les écarts calculés utilisent un masque commun."
+      : "Couleurs naturelles : le curseur compare deux observations.";
+    if (pair === "2019-11-21|2020-01-30") {
+      return "Impact immédiat · 21 novembre 2019 → 30 janvier 2020. " + media;
+    }
+    if (pair === "2019-02-13|2019-11-21") {
+      return "Références 2019 · 13 février (base estivale) et 21 novembre (repère pré-feu). " + media;
+    }
+    if (pair === "2019-02-13|2025-02-02") {
+      return "Suivi 2019–2025 · 13 février 2019 → 2 février 2025. " + media;
+    }
+    return "Comparaison libre de deux acquisitions. " + media;
+  }
+
+  function updateCompareStory() {
+    const story = $("compare-story");
+    if (story) story.textContent = compareStory();
+    const warning = $("date-warning");
+    if (!warning) return;
+    const january2026 = state.mode === "compare" && [state.left, state.right].some((day) => day.startsWith("2026-01"));
+    const coverage2026 = state.mode === "coverage";
+    const partialBadge = $("partial-badge");
+    if (partialBadge) {
+      partialBadge.hidden = !(january2026 || coverage2026);
+      partialBadge.setAttribute("aria-label", "Acquisition partielle en janvier 2026");
+    }
+    if (january2026 || coverage2026) {
+      warning.hidden = false;
+      warning.textContent = january2026
+        ? "Janvier 2026 · acquisition partielle. Les pixels hors couverture ne sont pas interprétés ; la comparaison reste indicative."
+        : "Janvier 2026 · la couverture Sentinel‑2 est partielle. Les valeurs 2026 ne portent que sur les pixels valides à cette date.";
+    } else {
+      warning.hidden = true;
+      warning.textContent = "";
+    }
+  }
+
+  function compareInfo(day) {
+    const label = compareLabel(day);
+    if (!indexMode()) return label;
+    const rate = indexValidity(indexEntry(day, state.compareIndex));
+    return label + " · " + state.compareIndex + (rate === null ? " · validité non fournie" : " · " + valueText(rate, " %") + " valides");
+  }
+
+  function syncCompareNote() {
+    const mapNote = $("map-note");
+    if (state.mode !== "compare") return;
+    mapNote.hidden = !indexMode();
+    if (indexMode()) {
+      mapNote.textContent = "Images d’indice affichées sur la même échelle ; les supports valides peuvent différer. " +
+        "Le curseur compare des observations. Les écarts d’indices sont calculés sur un masque commun de pixels valides.";
+    }
   }
 
   function syncCompare() {
     const split = Math.round(state.split * 100);
     $("divider").style.left = split + "%";
     $("divider").setAttribute("aria-valuenow", String(split));
-    $("left-label").textContent = compareLabel(state.left);
-    $("right-label").textContent = compareLabel(state.right);
+    $("divider").setAttribute("aria-valuetext", "Séparation à " + split + " % entre " + compareInfo(state.left) + " et " + compareInfo(state.right));
+    $("left-label").textContent = "Gauche · " + compareInfo(state.left);
+    $("right-label").textContent = "Droite · " + compareInfo(state.right);
+    updateCompareStory();
+    syncCompareNote();
+    setLegend();
+    refreshSharePanel();
     queueMap();
   }
 
@@ -376,6 +635,27 @@
     $("play").setAttribute("aria-pressed", "false");
   }
 
+  function syncIndexButtons() {
+    document.querySelectorAll("[data-index]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.index === state.index));
+    });
+  }
+
+  function updatePeriodButtons() {
+    document.querySelectorAll("[data-change]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.change === state.change));
+    });
+    const select = $("change");
+    if (select) select.value = state.change;
+  }
+
+  function setChange(key) {
+    if (!changes.has(key)) return;
+    state.change = key;
+    updatePeriodButtons();
+    setMode("recovery");
+  }
+
   function setMode(mode) {
     const previous = state.mode;
     state.mode = mode;
@@ -387,14 +667,25 @@
     $("tooltip").hidden = true;
     const isCompare = mode === "compare", isFire = mode === "fire", isRecovery = mode === "recovery";
     const isQgis = mode === "qgis";
+    const hasProjectImages = [...projectLayers.values()].some((layer) => layer.image);
     $("options").hidden = !(isCompare || isFire || isRecovery || isQgis);
     $("qgis-controls").hidden = !isQgis;
+    $("qgis-layer").disabled = !hasProjectImages;
+    $("qgis-tables").hidden = !isQgis || !$("qgis-table").options.length;
     $("compare-controls").hidden = $("divider").hidden = $("left-label").hidden = $("right-label").hidden = !isCompare;
+    $("compare-notes").hidden = !isCompare;
+    $("compare-layer").value = state.compareIndex;
     $("fire-controls").hidden = !isFire;
     $("recovery-controls").hidden = !isRecovery;
-    $("paired-labels").hidden = !isRecovery;
-    map.classList.toggle("dual", isRecovery);
-    map.classList.toggle("stacked", isRecovery && map.clientWidth < 560);
+    $("recovery-index").value = state.recoveryIndex;
+    $("paired-labels").hidden = !isRecovery || state.recoveryIndex !== "both";
+    const indexBadge = $("index-badge");
+    indexBadge.hidden = !isRecovery || state.recoveryIndex === "both";
+    if (isRecovery && state.recoveryIndex !== "both") {
+      indexBadge.textContent = state.recoveryIndex + " · " + changeFormula(changes.get(state.change));
+    }
+    map.classList.toggle("dual", isRecovery && state.recoveryIndex === "both");
+    map.classList.toggle("stacked", isRecovery && state.recoveryIndex === "both" && map.clientWidth < 560);
     document.querySelectorAll("[data-view]").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === mode)));
     $("view-title").textContent = headers[mode][0];
     $("view-subtitle").textContent = headers[mode][1];
@@ -402,16 +693,18 @@
     mapNote.hidden = !isRecovery && mode !== "coverage" && !isQgis;
     if (isQgis) {
       const layer = projectLayers.get(state.projectLayer);
-      $("view-subtitle").textContent = layer?.name ?? "Aucune couche disponible";
+      $("view-subtitle").textContent = layer ? normalizeProjectText(layer.name) : "Aucune couche disponible";
       mapNote.textContent = "";
     }
     if (isRecovery) {
       const change = changes.get(state.change);
-      $("view-title").textContent = change.label;
-      $("view-subtitle").textContent = change.formula + " · " + number.format(change.hectares) + " ha observés";
+      $("view-title").textContent = changeLabel(change);
+      $("view-subtitle").textContent = changeFormula(change) + " · " + number.format(change.hectares) + " ha observés";
       mapNote.textContent = "Même grille de pixels valides pour les deux indices et les sept étés. " + (
-        state.change === "perte-2020" ? "Les valeurs positives indiquent une baisse de l’indice en 2020." :
-          "Les valeurs négatives indiquent un indice plus bas à la date finale."
+        state.change === "perte-2020"
+          ? "Les valeurs positives indiquent une perte saisonnière entre le 13 février 2019 et le 30 janvier 2020 ; elles sont affichées en rouge." +
+            (supportPixels ? " Support commun : " + number.format(supportPixels) + " pixels valides NDVI et NDMI." : "")
+          : "Rouge = baisse, vert = hausse. Les valeurs négatives indiquent un indice plus bas à la date finale."
       );
     }
     if (mode === "coverage") {
@@ -420,9 +713,15 @@
         " de l’emprise, soit environ " + number.format(data.coverage.hectares) +
         " ha. Cette observation est séparée de la trajectoire 2019–2025.";
     }
-    canvas.setAttribute("aria-label", isRecovery ? "Cartes synchronisées de l’écart NDVI et NDMI, même emprise" : "Carte " + $("view-title").textContent);
+    canvas.setAttribute("aria-label", isRecovery
+      ? (state.recoveryIndex === "both" ? "Cartes synchronisées des écarts NDVI et NDMI, même emprise" : "Carte de l’écart " + state.recoveryIndex + ", même emprise")
+      : isCompare
+        ? "Comparaison de " + compareLabel(state.left) + " et " + compareLabel(state.right) + (indexMode() ? " en " + state.compareIndex : " en couleurs naturelles")
+        : "Carte " + $("view-title").textContent);
     if (isCompare) syncCompare();
     if (isFire) syncDay(); else stopPlay();
+    updatePeriodButtons();
+    updateCompareStory();
     setLegend();
     setSelected(state.selected);
     queueMap();
@@ -441,23 +740,31 @@
     $("sector-note").textContent = example?.description ?? "";
     $("sector-note").hidden = !example;
     const dataCell = cell.values;
+    const isCompare = state.mode === "compare";
     const statistic = {
-      "ecart-2025": ["ecart_25_19", "2025 − 2019"],
-      "perte-2020": ["perte_19_20", "2019 − 2020"],
-      "reprise-2025": ["gain_20_25", "2025 − 2020"],
+      "ecart-2025": ["ecart_25_19", "2 février 2025 − 13 février 2019"],
+      "perte-2020": ["perte_19_20", "13 février 2019 − 30 janvier 2020"],
+      "reprise-2025": ["gain_20_25", "2 février 2025 − 30 janvier 2020"],
     }[state.change];
-    const [field, period] = state.mode === "recovery" ? statistic : ["ecart_25_19", "2025 − 2019"];
+    const [field, period] = isCompare
+      ? ["ecart_25_19", "2 février 2025 − 13 février 2019"]
+      : statistic;
     const year2026 = data.series[cell.id]?.find((row) => row[0] === 2026);
     const entries = state.mode === "coverage" ? [
       [valueText(year2026?.[4], " %"), "Part de la maille observée en 2026"],
       [valueText(year2026?.[2]), "NDVI 2026 sur pixels valides"],
       [valueText(year2026?.[3]), "NDMI 2026 sur pixels valides"],
     ] : [
-      [valueText(dataCell["ndvi_" + field], "", true), "NDVI · " + period],
-      [valueText(dataCell["ndmi_" + field], "", true), "NDMI · " + period],
+      [valueText(dataCell["ndvi_" + field], "", true), (isCompare ? "Contexte NDVI · " : "NDVI · ") + period],
+      [valueText(dataCell["ndmi_" + field], "", true), (isCompare ? "Contexte NDMI · " : "NDMI · ") + period],
       [classes[dataCell.severite_dom] ?? dataCell.severite_dom ?? "-", "Sévérité dominante · référence"],
       [valueText(dataCell.part_brulee_pct, " %"), "Part brûlée parmi les pixels classés"],
     ];
+    $("metrics-context").textContent = state.mode === "coverage"
+      ? "Valeurs 2026 calculées uniquement sur les pixels valides à cette date."
+      : isCompare
+        ? "Indicateurs saisonniers de contexte : ils portent sur le support commun 2019–2025 et ne décrivent pas directement la paire photographique affichée."
+        : "Chaque valeur reste rattachée à son indice et au support commun indiqué sous les tuiles.";
     $("cell-support").textContent = state.mode === "coverage" ?
       "Série partielle. Les valeurs de 2026 décrivent uniquement les pixels valides à cette date." :
       "Support commun · " + valueText(dataCell.surface_observee_ha, " ha") + " observés sur la maille (" +
@@ -482,6 +789,7 @@
       }
     }
     renderGraph();
+    refreshSharePanel();
     queueMap();
   }
 
@@ -545,6 +853,7 @@
     $("graph-note").textContent = pointCount ?
       "Acquisitions de janvier ou février, sur les mêmes pixels valides de 2019 à 2025." :
       "Cette maille ne dispose pas de pixels valides communs aux sept étés.";
+    $("graph-title").textContent = state.index === "NDVI" ? "Végétation · NDVI" : "Humidité · NDMI";
     chart.setAttribute("aria-label", "Courbe " + state.index + " de la maille " + cell.id);
     $("series-data").replaceChildren(...rows.map((row) => {
       const tr = document.createElement("tr");
@@ -555,6 +864,7 @@
       }
       return tr;
     }));
+    refreshSharePanel();
   }
 
   function cellAt(x, y) {
@@ -605,23 +915,93 @@
     select.append(node);
   }
 
+  function initProjectLayers() {
+    project = window.UPPER_YARRA ?? null;
+    projectLayers = new Map((project?.layers ?? []).map((layer) => [layer.id, layer]));
+    if (!state.projectLayer || !projectLayers.has(state.projectLayer)) {
+      state.projectLayer = [...projectLayers.values()].find((layer) => layer.image)?.id ?? null;
+    }
+  }
+
+  function loadProjectCatalogue() {
+    if (projectLayers.size) return Promise.resolve(project);
+    if (projectCataloguePromise) return projectCataloguePromise;
+    projectCataloguePromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "assets/qgis/catalogue.js";
+      script.async = true;
+      script.onload = () => {
+        const loaded = window.UPPER_YARRA;
+        if (!loaded || !Array.isArray(loaded.layers) || !loaded.layers.length) {
+          reject(new Error("Catalogue QGIS vide ou illisible."));
+          return;
+        }
+        initProjectLayers();
+        resolve(project);
+      };
+      script.onerror = () => reject(new Error("Impossible de charger assets/qgis/catalogue.js."));
+      document.head.append(script);
+    }).catch((error) => {
+      projectCataloguePromise = null;
+      throw error;
+    });
+    return projectCataloguePromise;
+  }
+
+  async function enterQgis() {
+    setMode("qgis");
+    const status = $("qgis-catalogue-status");
+    status.hidden = false;
+    status.textContent = "Chargement du catalogue QGIS…";
+    const loading = loadProjectCatalogue();
+    setLegend();
+    try {
+      await loading;
+      bindProjectLayers();
+      if (state.mode !== "qgis") {
+        status.hidden = true;
+        status.textContent = "";
+        return;
+      }
+      status.hidden = true;
+      status.textContent = "";
+      setMode("qgis");
+    } catch (error) {
+      if (state.mode !== "qgis") {
+        status.hidden = true;
+        status.textContent = "";
+        return;
+      }
+      status.hidden = false;
+      status.textContent = "Catalogue QGIS indisponible : " + error.message;
+      $("map-note").hidden = false;
+      $("map-note").textContent = "Catalogue QGIS indisponible. Les autres vues et la carte restent accessibles.";
+      $("view-subtitle").textContent = "Catalogue QGIS indisponible";
+      setLegend();
+    }
+  }
+
   function bindProjectLayers() {
+    if (projectControlsBound) {
+      $("qgis-layer").value = state.projectLayer ?? "";
+      return;
+    }
+    projectControlsBound = true;
     const select = $("qgis-layer");
     const tables = $("qgis-table");
     const groups = new Map();
     for (const layer of projectLayers.values()) {
-      if (layer.csv) option(tables, layer.id, layer.name);
+      if (layer.csv) option(tables, layer.id, normalizeProjectText(layer.name));
       if (!layer.image) continue;
-      const title = layer.groups.join(" › ") || "Projet QGIS";
+      const title = normalizeProjectText(layer.groups.join(" › ") || "Projet QGIS");
       if (!groups.has(title)) {
         const group = document.createElement("optgroup");
         group.label = title;
         select.append(group);
         groups.set(title, group);
       }
-      option(groups.get(title), layer.id, layer.name);
+      option(groups.get(title), layer.id, normalizeProjectText(layer.name));
     }
-    document.querySelector('[data-view="qgis"]').disabled = !groups.size;
     select.value = state.projectLayer ?? "";
     select.addEventListener("change", () => {
       state.projectLayer = select.value;
@@ -635,7 +1015,7 @@
       const layer = projectLayers.get(tables.value);
       const link = $("qgis-csv");
       link.href = layer.csv;
-      link.download = layer.name.replace(/[\\/:*?"<>|]/g, "_") + ".csv";
+      link.download = normalizeProjectText(layer.name).replace(/[\\/:*?"<>|]/g, "_") + ".csv";
       const table = document.createElement("table");
       table.createCaption().textContent = number.format(layer.preview.length) + " lignes affichées sur " + number.format(layer.count);
       const header = table.createTHead().insertRow();
@@ -652,7 +1032,6 @@
       }
       preview.replaceChildren(table);
     };
-    tableDetails.hidden = false;
     tables.addEventListener("change", renderTable);
     tableDetails.addEventListener("toggle", () => {
       if (tableDetails.open && !preview.children.length) renderTable();
@@ -675,14 +1054,32 @@
     }
     const site = groups.get("Emprise");
     const first = site[0], last = site.at(-1);
-    $("finding-note").textContent = "Écart moyen de 2019 à 2025 sur les pixels observés à chacune des sept dates.";
+    $("finding-note").textContent = "Écart moyen du 13 février 2019 au 2 février 2025 sur le support commun de pixels valides.";
     for (const index of ["ndvi", "ndmi"]) {
       const value = document.createElement("strong");
       value.textContent = index.toUpperCase() + " " + valueText(last[index] - first[index], "", true);
       $("finding-values").append(value);
     }
-    $("trajectory-legend").textContent = "Vert · secteurs brûlés  |  Bleu · classe 2 de la référence";
-    $("trajectory-note").textContent = "Comparaison descriptive sur le support commun 2019–2025. Les témoins correspondent à la classe 2 de la carte de sévérité.";
+    $("trajectory-legend").textContent = "Vert · secteurs brûlés  |  Bleu · classe 2 (témoin)";
+    $("trajectory-note").textContent = "Intervalle exact : 13 février 2019 → 2 février 2025. La classe 2 est non brûlée dans la référence et sert de témoin de comparaison ; elle ne prouve pas l’absence de feu. Aucun intervalle de confiance ni mesure de restauration n’est calculé.";
+
+    const countRows = [
+      ["Toutes les classes brûlées", groups.get(burned)?.[0]],
+      ["Classe 2 · témoin", groups.get(control)?.[0]],
+      ["Emprise d’étude", groups.get("Emprise")?.[0]],
+      ...Object.entries(classes).slice(1).map(([key, label]) => [
+        label + " · classe " + key, groups.get("Sévérité " + key)?.[0],
+      ]),
+    ].filter(([, point]) => point && Number.isFinite(point.pixels_valides));
+    $("trajectory-counts-data").replaceChildren(...countRows.map(([label, point]) => {
+      const row = document.createElement("tr");
+      for (const text of [label, number.format(point.pixels_valides)]) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        row.append(td);
+      }
+      return row;
+    }));
 
     function renderTrajectory() {
       const index = indexSelect.value.toLowerCase();
@@ -691,6 +1088,13 @@
         return rows.map((point) => [point.annee, point[index] - rows[0][index]]);
       };
       const curves = [makeSeries(severity.value), makeSeries(control)];
+      const selectedRows = groups.get(severity.value) ?? [];
+      const controlRows = groups.get(control) ?? [];
+      const selectedPixels = selectedRows[0]?.pixels_valides;
+      const controlPixels = controlRows[0]?.pixels_valides;
+      $("trajectory-support").textContent = "Support du tracé : " +
+        (Number.isFinite(selectedPixels) ? number.format(selectedPixels) + " pixels valides pour les secteurs sélectionnés" : "effectif non fourni pour les secteurs") +
+        " · " + (Number.isFinite(controlPixels) ? number.format(controlPixels) + " pixels valides pour les témoins de classe 2" : "effectif non fourni pour les témoins") + ".";
       const {ctx: graph, w, h} = setupCanvas(trajectoryChart);
       if (w < 75 || h < 55) return;
       const values = curves.flatMap((curve) => curve.map(([, value]) => value));
@@ -724,7 +1128,7 @@
         });
         graph.stroke();
       }
-      trajectoryChart.setAttribute("aria-label", "Écart de " + indexSelect.value + " par rapport à 2019");
+      trajectoryChart.setAttribute("aria-label", "Écart de " + indexSelect.value + " entre le 13 février 2019 et le 2 février 2025, sur le support commun");
       $("trajectory-data").replaceChildren(...curves[0].map(([year, value], i) => {
         const row = document.createElement("tr");
         for (const text of [year, valueText(value, "", true), valueText(curves[1][i][1], "", true)]) {
@@ -741,8 +1145,121 @@
     renderTrajectory();
   }
 
-  bindProjectLayers();
+  function bindCompareLayer() {
+    const select = $("compare-layer");
+    const label = select.closest("label");
+    const notice = $("index-unavailable");
+    const available = ["NDVI", "NDMI"].filter((index) =>
+      indexStops(index).length > 0 && Object.keys(indexDates).some((day) => indexEntry(day, index)));
+    for (const item of select.options) {
+      if (item.value !== "photo") item.disabled = !available.includes(item.value);
+    }
+    if (!available.length) {
+      state.compareIndex = "photo";
+      select.value = "photo";
+      label.hidden = true;
+      notice.hidden = false;
+      return;
+    }
+    notice.hidden = true;
+    if (state.compareIndex !== "photo" && !available.includes(state.compareIndex)) state.compareIndex = "photo";
+    select.value = state.compareIndex;
+    select.addEventListener("change", () => {
+      state.compareIndex = select.value;
+      if (state.compareIndex !== "photo") state.index = state.compareIndex;
+      syncIndexButtons();
+      syncCompare();
+      updateImageryStatus();
+    });
+  }
+
+  function shareIndexParam() {
+    if (state.mode === "compare") return state.compareIndex;
+    if (state.mode === "recovery") return state.recoveryIndex;
+    return state.index;
+  }
+
+  function buildShareUrl() {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.searchParams.set("mode", state.mode);
+    url.searchParams.set("left", state.left);
+    url.searchParams.set("right", state.right);
+    url.searchParams.set("index", shareIndexParam());
+    url.searchParams.set("period", state.change);
+    if (state.selected) url.searchParams.set("cell", state.selected.id);
+    url.hash = window.location.hash;
+    return url.toString();
+  }
+
+  function restoreFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const mode = params.get("mode");
+    if (mode && Object.prototype.hasOwnProperty.call(headers, mode)) {
+      state.mode = mode;
+    }
+    const left = params.get("left");
+    const right = params.get("right");
+    if (photos.has(left)) state.left = left;
+    if (photos.has(right)) state.right = right;
+    const index = params.get("index");
+    if (state.mode === "compare" && ["photo", "NDVI", "NDMI"].includes(index)) {
+      state.compareIndex = index;
+      if (index !== "photo") state.index = index;
+    } else if (state.mode === "recovery" && ["both", "NDVI", "NDMI"].includes(index)) {
+      state.recoveryIndex = index;
+      if (index !== "both") state.index = index;
+    } else if (["NDVI", "NDMI"].includes(index)) {
+      state.index = index;
+    }
+    const period = params.get("period");
+    if (changes.has(period)) state.change = period;
+    const cell = params.get("cell");
+    if (cells.has(cell)) state.selected = cells.get(cell);
+  }
+
+  function selectShareLink() {
+    const input = $("share-url");
+    input.focus();
+    input.select();
+  }
+
+  function refreshSharePanel() {
+    const panel = $("share-panel");
+    if (panel && !panel.hidden) $("share-url").value = buildShareUrl();
+  }
+
+  async function copyShare() {
+    const input = $("share-url");
+    const status = $("share-status");
+    const panel = $("share-panel");
+    if (!input.value) input.value = buildShareUrl();
+    panel.hidden = false;
+    let copied = false;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(input.value);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      selectShareLink();
+      try {
+        copied = typeof document.execCommand === "function" && document.execCommand("copy") === true;
+      } catch {
+        copied = false;
+      }
+    }
+    status.textContent = copied
+      ? "Lien copié."
+      : "Copie automatique indisponible : le lien est sélectionné, utilisez Ctrl+C ou Cmd+C.";
+  }
+
   bindTrajectories();
+  restoreFromUrl();
+  bindCompareLayer();
 
   for (const item of data.photos) {
     option($("left-date"), item.date, compareLabel(item.date));
@@ -750,7 +1267,7 @@
   }
   $("left-date").value = state.left;
   $("right-date").value = state.right;
-  for (const item of data.changes) option($("change"), item.key, item.label);
+  for (const item of data.changes) option($("change"), item.key, changeLabel(item));
   $("change").value = state.change;
   for (const cell of cells.keys()) option($("cell-select"), cell, cell);
 
@@ -776,13 +1293,33 @@
   $("hydro-toggle").addEventListener("change", (event) => {
     state.hydro = event.target.checked;
     setLegend();
+    updateImageryStatus();
     queueMap();
   });
 
   $("cell-select").addEventListener("change", (event) => setSelected(cells.get(event.target.value), true));
   $("left-date").addEventListener("change", (event) => { state.left = event.target.value; syncCompare(); });
   $("right-date").addEventListener("change", (event) => { state.right = event.target.value; syncCompare(); });
-  $("change").addEventListener("change", (event) => { state.change = event.target.value; setMode("recovery"); });
+  $("change").addEventListener("change", (event) => setChange(event.target.value));
+  $("recovery-index").addEventListener("change", (event) => {
+    state.recoveryIndex = event.target.value;
+    if (state.recoveryIndex !== "both") state.index = state.recoveryIndex;
+    syncIndexButtons();
+    setMode("recovery");
+  });
+  document.querySelectorAll("[data-change]").forEach((button) => button.addEventListener("click", () => setChange(button.dataset.change)));
+  document.querySelectorAll("[data-preset]").forEach((button) => button.addEventListener("click", () => {
+    const [left, right] = button.dataset.preset.split("|");
+    if (!photos.has(left) || !photos.has(right)) return;
+    state.left = left;
+    state.right = right;
+    $("left-date").value = left;
+    $("right-date").value = right;
+    state.zoom = 1;
+    state.x = state.y = 0;
+    if (state.mode !== "compare") setMode("compare");
+    else { syncCompare(); setSelected(state.selected); }
+  }));
   $("grid-toggle").addEventListener("change", (event) => { state.grid = event.target.checked; queueMap(); });
   $("day").max = days.length - 1;
   $("day").addEventListener("input", (event) => {
@@ -801,14 +1338,28 @@
       if (state.day >= days.length - 1) stopPlay();
     }, 310);
   });
-  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.view)));
+  document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.view === "qgis") enterQgis();
+    else setMode(b.dataset.view);
+  }));
   document.querySelectorAll("[data-index]").forEach((b) => b.addEventListener("click", () => {
     state.index = b.dataset.index;
-    document.querySelectorAll("[data-index]").forEach((item) => item.setAttribute("aria-pressed", String(item === b)));
-    renderGraph();
+    syncIndexButtons();
+    if (state.mode === "recovery" && state.recoveryIndex !== "both") {
+      state.recoveryIndex = state.index;
+      $("recovery-index").value = state.recoveryIndex;
+      setMode("recovery");
+    } else {
+      renderGraph();
+    }
   }));
   $("plus").addEventListener("click", () => zoom(1.42));
   $("minus").addEventListener("click", () => zoom(1 / 1.42));
+  $("share").addEventListener("click", () => {
+    $("share-url").value = buildShareUrl();
+    copyShare();
+  });
+  $("share-copy").addEventListener("click", copyShare);
   $("reset").addEventListener("click", () => {
     state.zoom = 1;
     state.x = state.y = 0;
@@ -886,6 +1437,28 @@
     $("tooltip").hidden = true;
     queueMap();
   });
+  canvas.addEventListener("keydown", (event) => {
+    if (event.key === "+" || event.key === "=") {
+      event.preventDefault();
+      zoom(1.42);
+    } else if (event.key === "-" || event.key === "_") {
+      event.preventDefault();
+      zoom(1 / 1.42);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      state.zoom = 1;
+      state.x = state.y = 0;
+      queueMap();
+    } else if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) && state.zoom > 1) {
+      event.preventDefault();
+      const step = 42;
+      if (event.key === "ArrowLeft") state.x += step;
+      if (event.key === "ArrowRight") state.x -= step;
+      if (event.key === "ArrowUp") state.y += step;
+      if (event.key === "ArrowDown") state.y -= step;
+      queueMap();
+    }
+  });
 
   const rain = $("rain");
   const rainMax = Math.max(...data.rainfall.map((x) => x.pluie_mm_commune));
@@ -903,8 +1476,12 @@
 
   new ResizeObserver(() => queueMap()).observe(map);
   new ResizeObserver(() => renderGraph()).observe($("graph-wrap"));
-  setMode(state.mode);
-  setSelected(state.selected);
+  syncIndexButtons();
+  if (state.mode === "qgis") enterQgis();
+  else {
+    setMode(state.mode);
+    setSelected(state.selected);
+  }
 })();
 
 

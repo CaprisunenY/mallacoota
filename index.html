@@ -1,247 +1,96 @@
 <!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="light">
-  <title>Mallacoota après le feu · Atlas interactif</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="assets/style.css">
-</head>
-<body>
-  <main class="shell">
-    <header class="masthead">
-      <div class="eyebrow">
-        <span class="location"><span class="pin" aria-hidden="true"></span> Victoria · Australie</span>
-        <span class="period">Snowy Complex · 2019–2020</span>
-      </div>
-      <h1>Mallacoota après le feu</h1>
-      <p class="lede">La végétation a-t-elle retrouvé son niveau d’avant le feu en 2025&nbsp;?</p>
-    </header>
-
-    <nav class="views" aria-label="Vues de la carte">
-      <button type="button" data-view="compare" aria-pressed="true"><span class="viewmark compare"></span>Comparer</button>
-      <button type="button" data-view="recovery" aria-pressed="false"><span class="viewmark recovery"></span>Écarts d’indices</button>
-      <button type="button" data-view="severity" aria-pressed="false"><span class="viewmark severity"></span>Sévérité</button>
-      <button type="button" data-view="coverage" aria-pressed="false"><span class="viewmark coverage"></span>Couverture 2026</button>
-      <a href="#trajectoires" class="trajectory-nav">Trajectoires</a>
-      <details class="context-menu" id="context-menu">
-        <summary>Autres couches</summary>
-        <div>
-          <button type="button" data-view="relief" aria-pressed="false"><span class="viewmark relief"></span>Relief</button>
-          <button type="button" data-view="vegetation" aria-pressed="false"><span class="viewmark vegetation"></span>Végétation</button>
-          <button type="button" data-view="fire" aria-pressed="false"><span class="viewmark fire"></span>Feux actifs</button>
-          <button type="button" data-view="qgis" aria-pressed="false"><span class="viewmark vegetation"></span>Couches QGIS</button>
-        </div>
-      </details>
-    </nav>
-
-    <section class="journeys" aria-label="Parcours de comparaison">
-      <span class="journeys-label">Parcours</span>
-      <button type="button" class="journey-button" data-preset="2019-11-21|2020-01-30">Impact immédiat</button>
-      <button type="button" class="journey-button" data-preset="2019-02-13|2019-11-21">Référence estivale</button>
-      <button type="button" class="journey-button" data-preset="2019-02-13|2025-02-02">Suivi jusqu’en 2025</button>
-    </section>
-
-    <div class="workspace">
-      <section class="map-card" aria-labelledby="view-title">
-        <div class="cardhead">
-          <div>
-            <h2 id="view-title">Comparer deux acquisitions</h2>
-            <p id="view-subtitle"></p>
-          </div>
-          <div class="toggles" aria-label="Affichage de la carte">
-            <label class="checkbox"><input id="grid-toggle" type="checkbox" checked> Mailles 1 km</label>
-            <label class="checkbox"><input id="hydro-toggle" type="checkbox"> Hydrographie</label>
-          </div>
-        </div>
-        <div class="options" id="options" hidden>
-          <div class="control-group compare-input" id="compare-controls" hidden>
-            <div class="compare-dates">
-              <label>Gauche<select id="left-date"></select></label>
-              <label>Droite<select id="right-date"></select></label>
-              <label class="compare-layer-label">Affichage<select id="compare-layer">
-                <option value="photo">Naturelles</option>
-                <option value="NDVI">NDVI</option>
-                <option value="NDMI">NDMI</option>
-              </select></label>
-            </div>
-          </div>
-          <div class="control-group recovery-controls" id="recovery-controls" hidden>
-            <span class="control-label" id="period-label">Période</span>
-            <div class="segmented period-picker" role="group" aria-labelledby="period-label">
-              <button type="button" data-change="perte-2020" aria-pressed="false">Perte saisonnière</button>
-              <button type="button" data-change="reprise-2025" aria-pressed="false">Reprise · 2025</button>
-              <button type="button" data-change="ecart-2025" aria-pressed="true">Écart à la référence</button>
-            </div>
-            <label for="recovery-index">Indice cartographié</label>
-            <select id="recovery-index">
-              <option value="both">NDVI + NDMI côte à côte</option>
-              <option value="NDVI">NDVI seul</option>
-              <option value="NDMI">NDMI seul</option>
-            </select>
-            <label class="sr-only" for="change">Période de l’écart</label>
-            <select id="change" hidden></select>
-          </div>
-          <div id="qgis-controls" hidden>
-            <label for="qgis-layer">Couche QGIS</label>
-            <select id="qgis-layer"></select>
-            <p class="small-note" id="qgis-catalogue-status" role="status" aria-live="polite" hidden></p>
-          </div>
-          <div class="time-controls" id="fire-controls" hidden>
-            <button type="button" id="play">Lire</button>
-            <label for="day">Date des détections</label>
-            <input type="range" id="day" min="0" max="76" value="20">
-            <output id="day-label" for="day"></output>
-          </div>
-        </div>
-        <div class="map" id="map">
-          <canvas id="map-canvas" role="img" tabindex="0" aria-label="Carte du secteur de Mallacoota" aria-describedby="map-instructions"></canvas>
-          <p class="sr-only" id="map-instructions">Sélectionner une maille par clic ou dans le volet latéral. Les boutons permettent de zoomer et de revenir à l’emprise. Au clavier, utiliser + et − pour zoomer, les flèches pour déplacer la carte et Home pour revenir à l’emprise.</p>
-          <div id="paired-labels" class="paired-labels" aria-hidden="true" hidden>
-            <span>NDVI <small>Végétation</small></span>
-            <span>NDMI <small>Humidité spectrale</small></span>
-          </div>
-          <div class="index-badge" id="index-badge" aria-hidden="true" hidden></div>
-          <span class="map-badge" id="partial-badge" role="status" aria-live="polite" hidden>Partiel</span>
-          <div class="divider" id="divider" tabindex="0" role="slider" aria-label="Curseur de comparaison des images" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" hidden><span aria-hidden="true">↔</span></div>
-          <div class="date-overlay left" id="left-label" hidden></div>
-          <div class="date-overlay right" id="right-label" hidden></div>
-          <div class="map-actions">
-            <button type="button" id="plus" aria-label="Zoom avant">+</button>
-            <button type="button" id="minus" aria-label="Zoom arrière">−</button>
-            <button type="button" id="reset" aria-label="Revenir à l’emprise">⌂</button>
-            <button type="button" id="share" aria-label="Créer un lien partageable" aria-controls="share-panel" title="Créer un lien partageable">↗</button>
-          </div>
-          <div class="north" aria-label="Nord" title="Nord de la grille"><span aria-hidden="true">N</span><i aria-hidden="true"></i></div>
-          <div class="scale" id="scale" aria-label="Échelle"></div>
-          <div class="tooltip" id="tooltip" hidden></div>
-          <p class="map-status" id="imagery-status" role="status" aria-live="polite" hidden></p>
-        </div>
-        <div class="legend" id="legend" aria-label="Légende"></div>
-        <p class="map-note" id="map-note"></p>
-        <p class="warning" id="date-warning" role="status" aria-live="polite" hidden></p>
-        <div id="compare-notes" hidden>
-          <p class="compare-story" id="compare-story"></p>
-          <details class="compare-help">
-            <summary>Comprendre la comparaison</summary>
-            <p><strong>Deux références 2019.</strong> Le 13 février 2019 est la référence estivale utilisée pour calculer les écarts annuels d’indices. Le 21 novembre 2019 est le repère pré-feu de la paire photographique d’impact immédiat.</p>
-            <p><strong>Supports et transparence.</strong> Les pixels valides peuvent différer d’une date à l’autre : le curseur affiche deux observations séparées. Les écarts d’indices de la vue dédiée sont, eux, calculés sur un masque de pixels commun. Une zone transparente correspond à une absence d’observation valide et n’est pas interprétée.</p>
-            <p><strong>Définitions.</strong> NDVI = (B8 − B4) / (B8 + B4), associé à la vigueur végétale. NDMI = (B8A − B11) / (B8A + B11), proche infrarouge étroit, associé à l’humidité de la canopée. Les deux dates d’un indice partagent la même échelle de couleurs.</p>
-          </details>
-          <p class="small-note" id="index-unavailable" hidden>NDVI et NDMI indisponibles : le manifeste ou ses échelles ne sont pas chargés. La comparaison en couleurs naturelles reste active.</p>
-        </div>
-        <div class="share-panel" id="share-panel" hidden>
-          <label for="share-url">Lien partageable</label>
-          <div class="share-row">
-            <input id="share-url" type="text" readonly>
-            <button type="button" id="share-copy">Copier</button>
-          </div>
-          <p class="small-note" id="share-status" role="status" aria-live="polite"></p>
-        </div>
-        <details class="series" id="qgis-tables" hidden>
-          <summary>Tables attributaires QGIS</summary>
-          <label for="qgis-table">Table</label>
-          <select id="qgis-table"></select>
-          <p><a id="qgis-csv" download>Télécharger le CSV complet</a></p>
-          <div id="qgis-preview" tabindex="0"></div>
-        </details>
-      </section>
-
-      <aside class="feature-card" aria-labelledby="feature-title">
-        <div class="feature-top">
-          <h2 id="feature-title">Maille sélectionnée</h2>
-          <select id="cell-select" aria-label="Sélectionner une maille"></select>
-        </div>
-        <div class="jump">
-          <label for="sector-select">Secteurs à parcourir</label>
-          <select id="sector-select"><option value="">Choisir un secteur</option></select>
-          <p id="sector-note" class="small-note" hidden></p>
-        </div>
-        <div class="metrics" id="metrics" aria-live="polite"></div>
-        <p class="small-note metrics-context" id="metrics-context"></p>
-        <p class="small-note" id="cell-support"></p>
-        <div class="chart-section">
-          <div class="chart-top">
-            <h3 id="graph-title">Végétation · NDVI</h3>
-            <div class="segmented" aria-label="Indice de la courbe">
-              <button type="button" data-index="NDVI" aria-pressed="true">NDVI</button>
-              <button type="button" data-index="NDMI" aria-pressed="false">NDMI</button>
-            </div>
-          </div>
-          <div id="graph-wrap">
-            <canvas id="graph" role="img" aria-describedby="graph-note"></canvas>
-          </div>
-          <p class="small-note" id="graph-note"></p>
-          <details class="series">
-            <summary>Valeurs par année</summary>
-            <table><thead><tr><th scope="col">Année</th><th scope="col">Indice</th><th scope="col">Pixels valides</th></tr></thead>
-            <tbody id="series-data"></tbody></table>
-          </details>
-        </div>
-        <details class="climate">
-          <summary>Pluie de janvier</summary>
-          <p class="small-note">Cumuls mensuels moyens dans l’emprise (mm), Bureau of Meteorology.</p>
-          <div id="rain"></div>
-        </details>
-      </aside>
-    </div>
-
-    <section class="finding" aria-label="Résultat principal">
-      <div>
-        <h2>En 2025, les deux indices racontent des histoires différentes</h2>
-        <p id="finding-note"></p>
-      </div>
-      <div id="finding-values" class="finding-values"></div>
-      <a href="#trajectoires" id="trajectory-link">Voir les trajectoires et les témoins</a>
-    </section>
-
-    <section class="trajectory-card" id="trajectoires" aria-labelledby="trajectory-title">
-      <div class="cardhead">
-        <div>
-          <h2 id="trajectory-title">Trajectoires par sévérité et témoins</h2>
-          <p>Écart 13 février 2019 → 2 février 2025 · même support de pixels valides.</p>
-        </div>
-      </div>
-      <div class="trajectory-choices">
-        <label>Sévérité de la zone brûlée<select id="trajectory-severity"></select></label>
-        <label>Indice<select id="trajectory-index"><option value="NDVI">NDVI</option><option value="NDMI">NDMI</option></select></label>
-      </div>
-      <div class="trajectory-legend" id="trajectory-legend"></div>
-      <p class="trajectory-sense">Écart positif = hausse · écart négatif = baisse.</p>
-      <div id="trajectory-wrap"><canvas id="trajectory-graph" role="img" aria-describedby="trajectory-note"></canvas></div>
-      <p class="small-note trajectory-note" id="trajectory-note"></p>
-      <p class="small-note trajectory-support" id="trajectory-support"></p>
-      <details class="trajectory-table">
-        <summary>Lire les valeurs de la comparaison</summary>
-        <table><thead><tr><th scope="col">Année</th><th scope="col">Écart · secteurs brûlés</th><th scope="col">Écart · témoins</th></tr></thead>
-          <tbody id="trajectory-data"></tbody></table>
-      </details>
-      <details class="trajectory-counts">
-        <summary>Effectifs par classe</summary>
-        <table><thead><tr><th scope="col">Classe</th><th scope="col">Pixels valides</th></tr></thead>
-          <tbody id="trajectory-counts-data"></tbody></table>
-      </details>
-    </section>
-
-    <details class="sources">
-      <summary>Sources et méthode</summary>
-      <p class="source-byline">GALY Celyan · Master 1 Géomatique et Modélisation Spatiale · Aix-Marseille Université</p>
-      <p>Contains modified Copernicus Sentinel data (2019–2026). <a href="https://ewds.climate.copernicus.eu/licences/ec-sentinel">Notice d’utilisation des données Sentinel</a>.</p>
-      <ul>
-        <li>La référence du Victoria utilise elle aussi des indices Sentinel‑2 pour classer la sévérité dans les couverts ligneux. L’accord avec cette carte renseigne sur les méthodes de détection. <a href="https://discover.data.vic.gov.au/dataset/fire-severity-map-of-the-major-fires-in-gippsland-and-north-east-victoria-in-2019-20-version-1-">DataVic · carte de sévérité 2019–2020</a>.</li>
-        <li>Le NDVI renseigne sur la verdure et le NDMI sur l’humidité spectrale. Le retour à une valeur d’indice renseigne sur le signal satellitaire. La structure et la composition forestières demandent d’autres observations. <a href="https://sentiwiki.copernicus.eu/web/s2-products">Copernicus Sentinel‑2 L2A</a>.</li>
-        <li>Support commun vérifié pour la perte saisonnière : 3 142 251 pixels valides dans les rasters NDVI et NDMI, pour la différence 13 février 2019 − 30 janvier 2020.</li>
-        <li><a href="https://firms2.modaps.eosdis.nasa.gov/download/">NASA FIRMS</a>. La carte de chronologie montre les détections Suomi NPP VIIRS de type feu de végétation présumé, de confiance nominale ou élevée. Les passages peuvent détecter le même secteur plusieurs fois.</li>
-        <li><a href="https://www.environment.vic.gov.au/biodiversity/spatial-data-foundation">DataVic · végétation EVC modélisée en 2005</a> et <a href="https://discover.data.vic.gov.au/dataset/vicmap-hydro">Vicmap Hydro</a>. Catégories de végétation regroupées par famille cartographique. Données de l’État du Victoria.</li>
-        <li><a href="https://www.bom.gov.au/climate/austmaps/metadata-monthly-rainfall.shtml">Bureau of Meteorology · AGCD</a>, grille à 0,05°. Les cumuls décrivent le mois de janvier entier.</li>
-      </ul>
-    </details>
-  </main>
-  <script src="assets/data.js"></script>
-  <script src="assets/indices/manifest.js"></script>
-  <script src="assets/app.js"></script>
-</body>
-</html>
-
-
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Mallacoota after the fire · Coastal Atlas</title><link rel="icon" href="data:,"><script>if(!location.search)for(const date of ["2019-11-21","2020-01-30"]){const preload=document.createElement("link");preload.rel="preload";preload.as="image";preload.href="assets/image-"+date+".png";document.head.append(preload)}</script><link rel="stylesheet" href="assets/style.css"><link rel="stylesheet" href="assets/atlas.css"></head>
+<body data-view="compare">
+<header class="mast"><div class="top">
+<div class="brand"><svg viewBox="0 -2 36 34" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 17Q6 13 12 16T23 16T35 16M1 23Q6 19 12 22T23 22T35 22M1 29Q6 25 12 28T23 28T35 28M6 11a11 11 0 0 1 22-1M12 11a5 5 0 0 1 10-1"/></svg>Coastal Atlas</div><span class="place">Victoria, Australia</span><span class="by">Celyan Galy　·　M1 GMS　·　Aix-Marseille Université</span>
+<button data-open="method" aria-label="Methods and sources" title="Methods and sources"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 5 4 2 4v15q6-1 10 1 4-2 10-1V4q-6-1-10 2v14"/></svg><span>Methods</span></button>
+<button data-open="exports" aria-label="Report figures" title="Report figures"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Exports</span></button>
+<button id="share" aria-label="Share view" title="Share view" aria-controls="share-panel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14l6-6m-4-1 2-2a5 5 0 0 1 7 7l-3 3m-4 2-2 2a5 5 0 0 1-7-7l3-3"/></svg><span>Share</span></button>
+</div></header>
+<main class="shell">
+<div class="intro"><div>
+<h1>Mallacoota <em>after the fire</em></h1>
+<p>By 2025, had vegetation returned to its pre-fire greenness?</p></div>
+<div class="period"><b>Black Summer 2019–2020</b><small>Victoria, Australia</small><span>Snowy Complex · Sentinel-2</span></div></div>
+<div class="workspace">
+<section class="map-card" aria-label="Interactive atlas">
+<nav class="steps" aria-label="Explore">
+<button data-view="compare"><b>01</b>Before &amp; after</button>
+<button data-view="recovery"><b>02</b>Indices</button>
+<button data-open="stats" id="step3"><b>03</b>Grid cell</button>
+<button id="layers" data-open="layers-panel" aria-label="Layers and overlays" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg><span>Layers</span></button>
+<label class="gridlab"><input id="grid-toggle" type="checkbox">1 km grid</label>
+</nav>
+<div class="scene">
+<div class="cardhead"><div><h2 id="view-title"></h2><p id="view-subtitle"></p></div></div>
+<div class="options" id="options" hidden>
+<div id="compare-controls" hidden><div class="compare-dates">
+<label hidden>Display<select id="compare-layer"><option value="photo">Natural colour</option><option>NDVI</option><option>NDMI</option></select></label>
+<div id="media" class="segmented" role="group" aria-label="Image display"><button data-media="photo">True colour</button><button data-media="NDVI">NDVI</button><button data-media="NDMI">NDMI</button></div>
+<select id="pairs" aria-label="Image pair"><option value="2019-11-21|2020-01-30">Before &amp; after</option><option value="2019-02-13|2019-11-21">2019 baselines</option><option value="2019-02-13|2025-02-02">2019 vs 2025</option><option value="" disabled>Custom dates</option></select>
+</div></div>
+<div class="control-group recovery-controls" id="recovery-controls" hidden>
+<div class="segmented period-picker" role="group" aria-label="Period">
+<button data-change="perte-2020">Loss · 2020</button><button data-change="reprise-2025">Gain · 2025</button><button data-change="ecart-2025">2019 vs 2025</button></div>
+<select id="recovery-index" aria-label="Mapped index"><option value="both">Both indices</option><option value="NDVI">NDVI only</option><option value="NDMI">NDMI only</option></select>
+<select id="change" hidden aria-label="Period"></select></div>
+<div id="qgis-controls" hidden><select id="qgis-layer" aria-label="QGIS layer"></select><p class="small-note" id="qgis-catalogue-status" role="status" hidden></p></div>
+<div class="time-controls" id="fire-controls" hidden><button id="play">Play</button><input type="range" id="day" min="0" max="76" value="20" aria-label="Detection date"><output id="day-label" for="day"></output></div>
+</div>
+<div class="map" id="map">
+<canvas id="map-canvas" role="img" tabindex="0" aria-label="Mallacoota map" aria-describedby="map-instructions"></canvas>
+<p id="map-instructions" class="sr-only">Select a cell on the map or in Grid cell. Zoom with plus and minus. Use arrow keys to pan and Home to reset. Use the divider with left and right arrows.</p>
+<div id="paired-labels" class="paired-labels" aria-hidden="true" hidden><span>NDVI <small>Greenness</small></span><span>NDMI <small>Canopy moisture</small></span></div>
+<div class="index-badge" id="index-badge" hidden></div><span class="map-badge" id="partial-badge" role="status" hidden>2026 · Partial</span>
+<div class="divider" id="divider" tabindex="0" role="slider" aria-label="Compare images" aria-valuemin="5" aria-valuemax="95" aria-valuenow="50" hidden><span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7l-5 5 5 5m6-10 5 5-5 5"/></svg></span></div>
+<label class="date left"><span id="left-kicker"></span><select id="left-date" aria-label="Left acquisition"></select></label><span class="sr-only" id="left-label"></span><label class="date right"><span id="right-kicker"></span><select id="right-date" aria-label="Right acquisition"></select></label><span class="sr-only" id="right-label"></span>
+<div class="map-actions"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset extent"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M8 8h8v8H8z"/></svg></button></div>
+<svg id="locator" aria-label="Mallacoota in south-eastern Australia" role="img" viewBox="0 0 116 102"></svg>
+<div class="north" title="Grid north"><span>N</span><i></i></div><div class="scale" id="scale" aria-label="Scale"></div>
+<div class="tooltip" id="tooltip" hidden></div><p class="map-status" id="imagery-status" role="status" hidden></p>
+</div>
+<div class="proof"><button data-open="stats" id="proof"><span id="summary" aria-live="polite"></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div></div>
+<div id="how"><span id="guide"></span><button data-open="key" class="keybtn">Legend <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button></div>
+<div id="keyhome"><div id="keycontent"><div class="legend" id="legend" aria-label="Legend"></div>
+<p class="map-note" id="map-note"></p><p class="warning" id="date-warning" role="status" hidden></p>
+<div id="compare-notes" hidden><p id="compare-story"></p><p>February 2019 is the summer baseline. November 2019 is the pre-fire photograph. Hatching within the study area marks missing observations, never a zero value.</p><p id="index-unavailable" hidden>Index imagery unavailable. Natural colour remains available.</p></div>
+<p class="keycontext">The coastal backdrop is for orientation only. A gold outline marks the selected 1 km cell. A dashed boundary, where shown, marks the Snowy Complex fire perimeter.</p></div></div>
+<details id="qgis-tables" hidden><summary>QGIS attribute tables</summary><select id="qgis-table" aria-label="Data table"></select><p><a id="qgis-csv" download>Download full CSV</a></p><p>Field names and data entries retain their original wording.</p><div id="qgis-preview" tabindex="0"></div></details>
+</section>
+<div id="rail"><aside class="feature-card" aria-label="Grid cell statistics">
+<div class="feature-top"><div><div class="eyeline">Selected cell · 1 km</div><h2 id="feature-title"><select id="cell-select" aria-label="Select grid cell"></select></h2></div>
+<button id="locate" title="Centre this cell" aria-label="Centre selected cell"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M8 8h8v8H8z"/></svg> Locate</button></div>
+<div class="refline" id="refline"></div>
+<div class="metrics" id="metrics" aria-live="polite"></div><p id="cell-support"></p><p id="metrics-context"></p>
+<div class="chart-section"><div class="chart-top"><h3 id="graph-title">Greenness</h3><div class="segmented" aria-label="Chart index"><button data-index="NDVI">NDVI</button><button data-index="NDMI">NDMI</button></div></div>
+<div id="graph-wrap"><canvas id="graph" role="img" aria-describedby="graph-note"></canvas></div><p id="graph-note"></p>
+<details class="series"><summary>Annual values</summary><table><thead><tr><th>Year</th><th>Index</th><th>Valid pixels</th></tr></thead><tbody id="series-data"></tbody></table></details></div>
+<details class="climate"><summary>January rainfall</summary><p class="small-note">Mean monthly total across the study area (mm) · Bureau of Meteorology</p><div id="rain"></div></details>
+<div class="jump"><label for="sector-select">Examples</label><select id="sector-select"><option value="">Choose a site</option></select><p id="sector-note" hidden></p></div>
+<a class="traj" href="#trajectoires"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 9l5 6 4-6 6-3"/></svg>Trends and controls <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></aside></div></div>
+<section class="finding"><div><h2>The study area in 2025</h2><p id="finding-note"></p></div><div id="finding-values" class="finding-values"></div><a id="trajectory-link" href="#trajectoires">Compare trends</a></section>
+<section class="trajectory-card" id="trajectoires"><h2>Burnt areas and controls</h2><p>How far did each summer’s index depart from its February 2019 baseline?</p>
+<div class="trajectory-choices"><label>Fire severity <select id="trajectory-severity"></select></label><label>Index <select id="trajectory-index"><option>NDVI</option><option>NDMI</option></select></label></div>
+<div class="trajectory-legend" id="trajectory-legend"></div><p class="trajectory-sense">Positive values indicate an increase. Negative values indicate a decrease.</p>
+<div id="trajectory-wrap"><canvas id="trajectory-graph" role="img" aria-describedby="trajectory-note"></canvas></div>
+<p class="small-note" id="trajectory-note"></p><p class="small-note" id="trajectory-support"></p>
+<details class="trajectory-table"><summary>Values by year</summary><table><thead><tr><th>Year</th><th>Burnt areas · difference</th><th>Controls · difference</th></tr></thead><tbody id="trajectory-data"></tbody></table></details>
+<details class="trajectory-counts"><summary>Sample sizes</summary><table><thead><tr><th>Class</th><th>Valid pixels</th></tr></thead><tbody id="trajectory-counts-data"></tbody></table></details></section>
+<footer>Celyan Galy · M1 GMS · Aix-Marseille Université <button data-open="method">Methods and sources</button></footer></main>
+<dialog id="layers-panel" aria-label="Map layers"><div class="dhead"><h2>Map layers</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div class="dbody"><div class="layerlist"><button data-view="compare">Satellite imagery</button><button data-view="recovery">Index change</button><button data-view="severity">Fire severity</button><button data-view="coverage">2026 coverage</button><button data-view="relief">Terrain and slope</button><button data-view="vegetation">Vegetation · EVC</button><button data-view="fire">Active fires · VIIRS</button><button data-view="qgis">QGIS catalogue</button></div>
+<div class="switches"><label><input id="layer-grid" type="checkbox"> 1 km grid</label><label><input id="hydro-toggle" type="checkbox"> Waterways</label><label><input id="coastal" type="checkbox" checked> Coastal backdrop</label></div><a class="traj" href="#trajectoires"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 9l5 6 4-6 6-3"/></svg>Trends and controls <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></dialog>
+<dialog id="stats" aria-label="Cell statistics"><div class="dhead"><h2>Cell statistics</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div class="dbody"></div></dialog><dialog id="key" aria-label="Map legend"><div class="dhead"><h2>Map legend</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div class="dbody"></div></dialog>
+<dialog id="method" aria-label="Reading the atlas"><div class="dhead"><h2>Reading the atlas</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div class="dbody"><h3>Two photographs</h3><p>Drag the divider across Mallacoota on the coast of eastern Victoria, Australia. Sentinel-2 captured the landscape on 21 November 2019 before the Snowy Complex fire and again on 30 January 2020. Season, smoke and atmospheric conditions can also affect the colours.</p>
+<h3>Two measures of vegetation</h3><p><b>NDVI</b> tracks how green the cover appears. <b>NDMI</b> responds to moisture in the canopy. Both are unitless. NDMI does not give a water percentage.</p>
+<p>NDVI = (B8 − B4) / (B8 + B4). NDMI = (B8A − B11) / (B8A + B11).</p>
+<h3>Comparable summers</h3><p>The seasonal baseline is 13 February 2019. The change maps use 3,142,251 valid 20 m pixels shared by both indices over seven summers. The loss layer subtracts 30 January 2020 from the baseline. The two 2025 layers subtract either 30 January 2020 or the baseline from 2 February 2025.</p>
+<h3>Coverage and uncertainty</h3><p>Hatching marks gaps in the study area. A dash in a table means no value. The partial scene of 28 January 2026 is separate from the summer series.</p>
+<p>A return to the same greenness can mask changes in forest structure and species. An index change alone cannot establish cause, fire intensity or ecological recovery. The severity classes come from Victoria’s reference map, which also uses satellite indices.</p>
+<h3>Cartographic context</h3><p>The town marker is near Allan Street. The shoreline is generalised from the November image and Natural Earth. Offshore lines are decorative. They do not show water depth. The inset uses Natural Earth via QGIS. Contextual rivers are simplified from Vicmap Hydro. The map uses WGS 84 / UTM zone 55S.</p>
+<h3>Sources</h3><p>Contains modified Copernicus Sentinel data (2019–2026). <a href="https://ewds.climate.copernicus.eu/licences/ec-sentinel">Sentinel licence</a> · <a href="https://sentiwiki.copernicus.eu/web/s2-products">Sentinel-2 L2A</a>.</p>
+<p>State of Victoria · <a href="https://discover.data.vic.gov.au/dataset/fire-severity-map-of-the-major-fires-in-gippsland-and-north-east-victoria-in-2019-20-version-1-">Fire severity</a>, <a href="https://www.environment.vic.gov.au/biodiversity/spatial-data-foundation">modelled vegetation groups, 2005</a> and <a href="https://discover.data.vic.gov.au/dataset/vicmap-hydro">Vicmap Hydro</a>.</p>
+<p><a href="https://firms2.modaps.eosdis.nasa.gov/download/">NASA FIRMS</a> · Suomi NPP VIIRS, presumed vegetation fires at nominal or high confidence. Multiple passes can detect the same location.</p><p><a href="https://www.bom.gov.au/climate/austmaps/metadata-monthly-rainfall.shtml">Bureau of Meteorology</a> · AGCD January totals on a 0.05° grid.</p></div></dialog>
+<dialog id="exports" aria-label="Report figures"><div class="dhead"><h2>Report figures</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div class="dbody"><p>Download the nine original PNGs used in the report. All are available offline, with the original colours and transparency.</p><div class="downloads"><a href="assets/fond-relief.png" download="fond-relief.png">Shaded relief<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/image-2019-11-21.png" download="image-2019-11-21.png">Natural colour · 21 Nov 2019<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/image-2020-01-30.png" download="image-2020-01-30.png">Natural colour · 30 Jan 2020<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/severite.png" download="severite.png">Fire severity · Victoria<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/commun-reprise-2025-ndvi.png" download="commun-reprise-2025-ndvi.png">NDVI · Feb 2025 − Jan 2020<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/commun-reprise-2025-ndmi.png" download="commun-reprise-2025-ndmi.png">NDMI · Feb 2025 − Jan 2020<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/commun-ecart-2025-ndvi.png" download="commun-ecart-2025-ndvi.png">NDVI · Feb 2025 − Feb 2019<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/commun-ecart-2025-ndmi.png" download="commun-ecart-2025-ndmi.png">NDMI · Feb 2025 − Feb 2019<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a><a href="assets/couverture-2026.png" download="couverture-2026.png">Coverage · 28 Jan 2026<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a></div></div></dialog>
+<dialog id="linkdialog" aria-label="Share this view"><div class="dhead"><h2>Share this view</h2><button class="close" aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div><div class="dbody"><div id="share-panel" hidden><label for="share-url">View address</label><div class="share-row"><input id="share-url" readonly><button id="share-copy">Copy</button></div><p id="share-status" role="status"></p></div><p id="localhint">This local link works on this computer. To use it elsewhere, share the extracted folder and append the part starting with ? to the new index.html address.</p></div></dialog>
+<script src="assets/data.js"></script><script src="assets/indices/manifest.js"></script><script src="assets/coast.js"></script><script src="assets/labels.js"></script><script src="assets/app.js"></script></body></html>

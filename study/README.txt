@@ -2,7 +2,7 @@ MALLACOOTA AFTER THE FIRE
 Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
 Open index.html in a current desktop browser. Follow Next through twelve chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
-The abstract and study map come first (pp. 2–3), followed by the fire sequence (pp. 4–9). The analytical core tests Sentinel-2 change, the longer regional MODIS record and uncertainty. Terrain and mapped unburned patches appear on pp. 15–16. Page 24 compares severity classes six years later. References appear on pp. 28–29 and on the relevant plates. Appendices A–C are on pp. 30–32.
+The abstract and study map share p. 2. Conditions and the fire sequence occupy pp. 3–8. Damage and the January anomaly follow on pp. 9–14. Time series, field evidence and coverage occupy pp. 15–18. The geographical interpretation and sources close the article on pp. 19–20. Supplementary comparisons remain in the interactive appendices.
 
 CONTEXT AND PROJECTION
 WGS 84 / UTM 55S (EPSG:32755). The projected grid uses 20 m cells with bounds 707420, 5819300, 762980, 5866020 m. Outside the analysis boundary the background is a muted Copernicus Sentinel-2 T55HGU true-colour composite, 21 November 2019. It remains constant across dates. It must not be interpreted as contemporaneous with the thematic data. The Australia locator uses Natural Earth 1:110m. Tilted views are for orientation. Return to the top view for spatial comparisons.
@@ -46,7 +46,7 @@ Following the fire
 
 The twelve chapters follow drought, ignition, the wind shift, thermal detections, estimated burn dates, immediate impact, severity, terrain, unburned patches, regrowth, field evidence and the incomplete January 2026 view. Appendices A–C contain matching, later weather and threshold sensitivity. Old links #12, #11 and #9 still open these analyses. Use #terrain, #patches and #six-years for the new maps.
 
-The run to Mallacoota · Chapter 4 and pages 5–8
+The run to Mallacoota · Chapter 4 and pages 4–7
 
 passes.csv groups qualifying in-area FIRMS detections by satellite and AEDT minute. The 185 rows describe timestamps with detections. They do not form a schedule of satellite coverage. For each group measure straight-line UTM 55S distance from each centre to the atlas town locator (149.7569 E, 37.5603 S). The two illustrative radii, 5 and 10 km, do not outline the settlement. Use unrounded distances for counts. Distances are approximate because the marker is representative, the instruments sample finite footprints, and centre locations are rounded. On 31 December 2019, no retained centre lay within 5 km, but five lay within 10 km. Only centres in the mapped area are considered. Counts cannot locate ignition, prove absence of fire or trace the front. The independent account places impact around 08:00 AEDT.
 https://connectsci.au/es/article/72/2/139/73985/Meteorological-drivers-of-the-eastern-Victorian
@@ -57,7 +57,7 @@ https://www.delwp.vic.gov.au/__data/assets/pdf_file/0023/542156/Summary_Report_M
 
 Fire analysis · 2019–2026
 
-terrain.csv · All rates use eligible 20 m centre counts. High damage means severity classes 5 and 6 divided by classes 3–6. Unburned means class 2 divided by classes 2–6. Exclude class 0, unclassified and missing pixels. The mask requires both indices in all seven summers from 2019 to 2025. Forest means modelled 2005 Lowland Forest (EVC 16). EVC 29 is Damp Forest. Slope intervals in degrees are [0,5), [5,15), ≥15. Elevation intervals in metres are [0,50), [50,150), ≥150. Stream distance intervals are ≤100, >100 to 500, >500 m from the project watercourse grid. Exclude invalid terrain. Patches use four-neighbour connectivity on class 2. They describe the mapped mask, not verified biological refuges.
+terrain.csv · All rates use eligible 20 m centre counts. High damage means severity classes 5 and 6 divided by classes 3–6. Unburned means class 2 divided by classes 2–6. Exclude class 0, unclassified and missing pixels. Initial damage and patches use the full mapped footprint. The 2019–2025 trajectories require both indices in all seven summers. Missing elevation excludes 241 burned pixels and missing slope excludes 2,169. Forest means modelled 2005 Lowland Forest (EVC 16). EVC 29 is Damp Forest. Slope intervals in degrees are [0,5), [5,15), ≥15. Elevation intervals in metres are [0,50), [50,150), ≥150. Stream distance intervals are ≤100, >100 to 500, >500 m from the project watercourse grid. Exclude invalid terrain. Patches use four-neighbour connectivity on class 2. They describe the mapped mask, not verified biological refuges.
 
 Aspect is the azimuth of steepest descent, clockwise from grid north, derived from the Vicmap DEM with central differences. Wind bearings are regional ERA5 directions of origin at 04:00 and 07:00 AEDT on 31 December 2019. The 45° half-width sectors ignore small true/grid north differences. Only use slopes ≥5° with defined gradients. The full fire severity footprint is static. This comparison cannot reconstruct the moving flame front.
 https://doi.org/10.1111/gcb.14735
@@ -115,7 +115,7 @@ pairs.csv · Each row links 20 m centres in EPSG:32755. Pair identifiers restart
 Design 0 uses class 2 controls within 3 km of the segment. Design 1 narrows this buffer to 1 km. Design 2 replaces class 2 with candidate class 0 outside the mapped Snowy Complex, at least five grid steps in Euclidean distance from the rasterised perimeter, 2019 to January 2020 NBR loss <0.10 and NDVI loss ≤0.15. Design 3 tightens both 2019 tolerances to 0.03. Design 4 restricts class 2 controls to NDVI losses ≤0.15. Each change is relative to design 0. Screening on a post-fire outcome can introduce selection bias. No design independently verifies absence of burning. In design 0 the 297 controls occupy 17 UTM kilometre squares. Omitting one such square at a time gives mean contrasts from −0.0186 to −0.0085 for NDVI and −0.0361 to −0.0229 for NDMI. These ranges are sensitivity checks, not confidence intervals.
 
 
-CHAPTER 4    /    HIMAWARI-8 AND POLAR COVERAGE    /    ARTICLE P. 8
+CHAPTER 4    /    HIMAWARI-8 AND POLAR COVERAGE    /    ARTICLE P. 7
 Select Why the gap? then Method, sources & downloads for two additional tables.
 
 granules.csv — NASA Common Metadata Repository. Query /search/granules.json for point 149.7569,-37.5603 and UTC 2019-12-30T13:00:00Z to 2019-12-31T12:59:59Z with each short_name MOD14, MYD14 (061), VNP14IMG, VJ114IMG (002). Preserve producer granule IDs. Times are the catalogue start and end converted to AEDT (+11 h), given to the minute. These are footprint matches, not pixel quality flags. The interval from 03:06 to 11:10 contains no candidate acquisition among these products. The separate passes.csv table includes only times with retained detections.
@@ -125,7 +125,7 @@ JMA calibration: https://www.data.jma.go.jp/mscweb/en/himawari89/space_segment/h
 Smoke and darkness: https://www.abc.net.au/news/2019-12-31/victoria-bushfire-mallacoota-residents-emergency/11833912
 Detection limits: https://www.earthdata.nasa.gov/faq/firms-faq
 
-CHAPTER 4    /    MODIS DAILY FLAGS    /    ARTICLE P. 8
+CHAPTER 4    /    MODIS DAILY FLAGS    /    ARTICLE P. 7
 modis_qa.csv — Select Check MODIS pixel flags. Source NASA MOD14A1 and MYD14A1 C6.1 on Microsoft Planetary Computer. The dates array identifies bands 4 and 5 as 30 and 31 December UTC. Filter original sinusoidal centres transformed to UTM 55S within 5,000 m of E 743510.85 N 5839395.77275. The native grid is about 926.6 m. The projected cells shear near the coast because the sinusoidal grid is oblique here. Row and column start at zero. Counts are 94 centres repeated four times, not 376 independent sites. The underlying shoreline is approximate (Natural Earth).
 FireMask 3 = non-fire water, 4 = cloud, 5 = non-fire land. No other class occurs inside the circle. QA & 3 gives water (0), coast (1), land (2) or missing (3). QA & 4 is nonzero for day. The land-only denominator uses code 2 independent of fire class. A composite can retain a non-fire observation over cloud. Class 5 does not rule out fire. See https://ladsweb.modaps.eosdis.nasa.gov/filespec/MODIS/6/MOD14A1
 For each product search NASA CMR for MOD14 or MYD14 across 149.69,-37.61,149.82,-37.51 over both full UTC dates. Match the retained phase with candidate local windows (+11 h). This narrows timing without proving individual pixel provenance. The native swath fire masks and algorithm QA were unavailable for both MODIS and VIIRS. Do not assign these MODIS codes to VIIRS or infer the cause of an individual missed detection.
@@ -133,3 +133,16 @@ https://modiseuwest.blob.core.windows.net/modis-061-cogs/MYD14A1/29/12/2019361/M
 https://modiseuwest.blob.core.windows.net/modis-061-cogs/MYD14A1/29/12/2019361/MYD14A1.A2019361.h29v12.061.2020323193941_QA.tif
 https://modiseuwest.blob.core.windows.net/modis-061-cogs/MOD14A1/29/12/2019361/MOD14A1.A2019361.h29v12.061.2020323172335_FireMask.tif
 https://modiseuwest.blob.core.windows.net/modis-061-cogs/MOD14A1/29/12/2019361/MOD14A1.A2019361.h29v12.061.2020323172335_QA.tif
+
+## January acquisition check
+
+Of 3,004,918 pixels mapped as burned, 2,054,127 show high damage or canopy burn (68.36%). Restricting this estimate to the seven-summer sample gives 1,834,717 / 2,760,467 (66.46%). The sample retains proportionally fewer canopy-burn pixels. Class 2 occupies 81,796 / 3,086,714 classified pixels (2.65%).
+
+Copernicus Sentinel-2 L2A, tile 55HGU. Earth Search catalogue https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a
+S2B_55HGU_20191226_1_L2A, S2B_55HGU_20200125_1_L2A, S2A_55HGU_20200130_1_L2A, S2B_55HGU_20200204_1_L2A, S2A_55HGU_20200320_1_L2A.
+
+fuel.csv groups 26 December indices by later severity. pregrid.csv gives mean NDMI by 1 km square. The map requires 250 eligible pixels. NDMI alone cannot establish flammability.
+scenes.csv and spectra.csv document the three-date comparison (26 December, 30 January, 20 March) and spectral checks. bracket.csv requires the same pixels on all five dates. Keep scene classes 4 and 5 and positive reflectances for the indices. Average 2 × 2 red and near-infrared samples (B04 and B08) for NDVI. Use B8A and B11 for NDMI at 20 m. The stricter overlap retains 17,992 class 2 pixels. Of these, 17,248 show lower NDVI on 30 January than on both 25 January and 4 February. Residual haze, surface change and classification uncertainty cannot be separated from this result alone.
+
+patchgrid.csv gives January minus December NDVI by group and March minus January for class 2. Retain at least 25 pixels per group in the three-date sample. Subtract class 2 change from burned change using the rounded CSV values. The difference is negative in 315/340 squares. Group these equally weighted differences into 5 km blocks from the north-west grid origin, retaining occupied blocks. In 40/45 blocks the mean is negative. Shift the origin through all 25 whole-kilometre offsets before grouping. The negative share ranges from 88.37% to 97.56%. This tests spatial aggregation sensitivity. It cannot establish causation or provide independent field validation.
+

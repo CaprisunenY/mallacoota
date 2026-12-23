@@ -9,7 +9,7 @@ header{padding:5px 0 12px}header small:before{content:'◩　';color:#ff9238}sma
 .controls,#detail{background:#11191e}a,summary,#back{color:#b4dce9}p{color:#c7d3d9}summary{font-size:16px}#next{clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%)}.filter[aria-pressed=true]{background:#263640}.filter[aria-pressed=false]:hover{color:white;background:#2c3940}#cartokey{font-size:12px;letter-spacing:.1px}#step{margin:0 0 18px}.controls{border-top:1px solid #2e393f}#deck{font-size:15px;max-width:420px}.satrow{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:10px 0}.satrow button{padding:6px 2px;font-size:13px}.satrow b{font:15px Consolas;display:block}.satrow button[aria-pressed=true]{border-color:#ffa54e;color:#ffa54e;background:#261e19}
 @media(max-width:900px){nav button{padding:8px 1px;font-size:11px}h1{font-size:clamp(27px,7vw,46px);margin:14px 0}#step{margin:0 0 9px}h2{font-size:27px}strong{font-size:26px}header small{letter-spacing:.5px}header a{font-size:12px;letter-spacing:0}#cartokey{font-size:11px}}
 
-@media(max-width:900px){nav{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){nav{grid-template-columns:repeat(2,1fr)}}
 
 #compareBg[aria-pressed=true]{color:#ffb26e;border-color:#ffb26e}#viewport{background:#0b141a}@media(max-width:600px){.controls input{width:44px}.controls button,.controls select{font-size:11px;padding:6px 5px}}
 #step button{font-size:13px;padding:8px}#methods{background:transparent;color:#b8d7e5}#methods:hover{color:white;border-color:#ffc083}
@@ -25,7 +25,7 @@ header{padding:5px 0 12px}header small:before{content:'◩　';color:#ff9238}sma
 [data-year][aria-pressed=true]{border:1px solid #ffa54e;color:#ffa54e;background:#261e19}.controls>label{white-space:nowrap}#notes{max-width:65ch}#deck{line-height:1.35}
 </style>
 <main><header><small>East Gippsland　 /　 Victoria, Australia</small><a href="study/Mallacoota.pdf" target="_blank" rel="noopener">Scientific article ↗</a><a href="#sources" id="sources">Sources &amp; data ↓</a></header>
-<div class="row"><h1>Mallacoota <em>after the fire</em></h1><p id="deck">What drove the fire into Mallacoota? Did greenness and moisture return together? Follow the nine maps from weather to recovery.</p></div>
+<div class="row"><h1>Mallacoota <em>after the fire</em></h1><p id="deck">What drove the fire into Mallacoota? Did greenness and moisture return together? Follow the ten maps from weather to field observations.</p></div>
 <nav aria-label="Chapters"></nav><div id="bar"></div>
 <section><article><div id="viewport" style="overflow:hidden"><canvas width="1600" height="1060" aria-label="Mallacoota terrain viewed from the south. North is up."></canvas></div><div id="tip" hidden></div>
 <div id="cartokey" class="row"></div><div class="controls row"><button id="compareBg" aria-pressed="false">Satellite</button><button id="zoom" title="Zoom around the last point selected on the map">1× ＋</button><label>Tilt <input id="tilt" type="range" min="0" max="65" value="50"></label><label>Height <select id="ex"><option>1</option><option>8</option><option selected>16</option><option>24</option></select> ×</label><button id="flat">Top view</button></div></article>

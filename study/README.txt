@@ -1,7 +1,7 @@
 MALLACOOTA AFTER THE FIRE
 Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
-Open index.html in a current desktop browser. Follow Next through nine chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
+Open index.html in a current desktop browser. Follow Next through ten chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
 The abstract and study map come first (pp. 2–3), followed by the fire sequence (pp. 4–9). The analytical core tests Sentinel-2 change, the longer regional MODIS record and uncertainty. References appear on pp. 25–26 and on the relevant plates.
 
 CONTEXT AND PROJECTION
@@ -41,3 +41,12 @@ https://colorbrewer2.org/learnmore/schemes.html
 The PDF change maps use brown for negative differences and teal for positive differences. Identical limits support comparisons. In the last chapter, select a class to isolate its distribution.
 
 Contains modified Copernicus Sentinel data (2019–2026). ERA5 via Open-Meteo (CC BY 4.0). NASA FIRMS and ORNL DAAC. State of Victoria. Natural Earth. Chakra Petch typeface under the SIL Open Font License.
+
+Chapter 10 · Fieldwork / field.csv
+
+Local botanical surveys documented resprouting Banksia croajingolensis in October 2021 and seed regeneration of Spyridium cinereum in January–April 2022. The 13 February 2022 scene overlaps only the latter. These observations provide ecological context. Targeted samples do not measure canopy cover at each pixel or validate species composition in 2025.
+https://www.swifft.net.au/cb_pages/team_east_gippslands_range_restricted_flora.php
+
+In EPSG:32755 select 20 m centres on the chapter 9 common mask within radius_m of the segment from Shipwreck Creek campground (738103,5830167) to Bastion Point (744135,5837992) for Coast or the first endpoint for Creek. The segment crosses water and is independent of the survey route. Both samples include unburned land. Creek is nested in Coast for each radius. Retain finite values in both indices for all seven dates. For 2023 fill gaps on 9 January with 14 January. Compute unweighted pixel means and round to five decimals. Area equals pixels × 0.04 ha. No minimum cell threshold applies. Repeat for 1 and 2 km. There are 28 rows.
+https://www.bushtrackerownersgroup.asn.au/places/78487/vic%2Bshipwreck-creek-campground
+https://mapcarta.com/16757010

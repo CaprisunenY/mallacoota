@@ -4,9 +4,9 @@
 
 Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
-Nine linked chapters follow the Black Summer fires in East Gippsland, from the dry conditions of 2019 and the ignition at Banana Track to satellite evidence of vegetation change. The maps compare active-fire observations with estimated burn dates and their uncertainty. The local MODIS series spans 2001–2026. The regional ERA5 series covers 1981–2025.
+Nine linked chapters follow the Black Summer fires in East Gippsland, from the dry conditions of 2019 and the ignition at Banana Track to satellite evidence of vegetation change. The maps compare active-fire observations with estimated burn dates and their uncertainty. The regional MODIS series spans 2001–2026. Each 1 km summary can be checked against the data guide. The burn-date view includes the native grid and its uncertainty. The regional ERA5 series covers 1981–2025.
 
-Each map has a method note. Open **Sources & data** to download five CSV tables. See [the data guide](study/README.txt) for definitions, filters, coverage and reproducible checks. The report includes the summer baseline, spatial validation and sensitivity to the thresholds used for local comparisons.
+Each map has a method note. Open **Sources & data** to download seven CSV tables. See [the data guide](study/README.txt) for definitions, filters, coverage and reproducible checks. The report includes the summer baseline, spatial validation and sensitivity to the thresholds used for local comparisons.
 
 ## Files
 

@@ -11,13 +11,25 @@ header{padding:5px 0 12px}header small:before{content:'◩　';color:#ff9238}sma
 
 @media(max-width:900px){nav{grid-template-columns:repeat(3,1fr)}}
 
-#compareBg[aria-pressed=true]{color:#ffb26e;border-color:#ffb26e}#viewport{background:#0b141a}@media(max-width:600px){.controls input{width:44px}.controls button,.controls select{font-size:11px;padding:6px 5px}}</style>
+#compareBg[aria-pressed=true]{color:#ffb26e;border-color:#ffb26e}#viewport{background:#0b141a}@media(max-width:600px){.controls input{width:44px}.controls button,.controls select{font-size:11px;padding:6px 5px}}
+#step button{font-size:13px;padding:8px}#methods{background:transparent;color:#b8d7e5}#methods:hover{color:white;border-color:#ffc083}
+[data-year]{padding:6px 9px;margin:5px 0}
+@media(min-width:901px) and (max-height:850px){
+ main{padding:8px 2vw}header{padding-bottom:6px}h1{font-size:41px;margin:10px 0}#deck{margin:5px 0;font-size:14px;max-width:510px}
+ section{margin-top:12px;gap:2vw;grid-template-columns:minmax(0,1fr) clamp(375px,33vw,540px)}
+ article{max-width:calc((100vh - 244px)*1.5);justify-self:center;width:100%}
+ nav button{padding:7px 5px}#step{margin-bottom:8px}h2{font-size:29px}p{font-size:14px;margin:8px 0}
+ .controls{padding:7px 10px}#cartokey{padding:6px 12px}.line{padding:3px 0}
+}
+@media(max-width:460px){#step button{font-size:12px;padding:7px 5px}#step{gap:3px}.controls{gap:3px}}
+[data-year][aria-pressed=true]{border:1px solid #ffa54e;color:#ffa54e;background:#261e19}.controls>label{white-space:nowrap}#notes{max-width:65ch}#deck{line-height:1.35}
+</style>
 <main><header><small>East Gippsland　 /　 Victoria, Australia</small><a href="study/Mallacoota.pdf" target="_blank" rel="noopener">Scientific article ↗</a><a href="#sources" id="sources">Sources &amp; data ↓</a></header>
-<div class="row"><h1>Mallacoota <em>after the fire</em></h1><p id="deck">How did a lightning strike become a coastal emergency, and what did the satellites see in the years that followed?</p></div>
+<div class="row"><h1>Mallacoota <em>after the fire</em></h1><p id="deck">What drove the fire into Mallacoota? Did greenness and moisture return together? Follow the nine maps from weather to recovery.</p></div>
 <nav aria-label="Chapters"></nav><div id="bar"></div>
 <section><article><div id="viewport" style="overflow:hidden"><canvas width="1600" height="1060" aria-label="Mallacoota terrain viewed from the south. North is up."></canvas></div><div id="tip" hidden></div>
 <div id="cartokey" class="row"></div><div class="controls row"><button id="compareBg" aria-pressed="false">Satellite</button><button id="zoom" title="Zoom around the last point selected on the map">1× ＋</button><label>Tilt <input id="tilt" type="range" min="0" max="65" value="50"></label><label>Height <select id="ex"><option>1</option><option>8</option><option selected>16</option><option>24</option></select> ×</label><button id="flat">Top view</button></div></article>
-<aside><div id="step" class="row"><button id="back">← Back</button><button id="next"></button></div><small id="tag"></small><h2 id="title"></h2><p id="lead"></p><div id="panel"></div><details id="method"><summary>How this map was made</summary><div id="notes"></div></details></aside></section>
+<aside><div id="step" class="row"><button id="back">← Back</button><button id="methods">Method ↓</button><button id="next"></button></div><small id="tag"></small><h2 id="title"></h2><p id="lead"></p><div id="panel"></div><details id="method"><summary>How this map was made</summary><div id="notes"></div></details></aside></section>
 <footer>Celyan Galy　 /　 Master 1 GMS · Aix-Marseille Université　 /　 Vicmap Elevation · NASA FIRMS · ERA5 via Open-Meteo · NASA MODIS via ORNL DAAC · Contains modified Copernicus Sentinel data (2019–2026).
 <details id="data"><summary>Sources, methods &amp; downloads</summary><div id="bibliography"></div></details></footer></main>
 <script src="study/data.js"></script><script src="study/atlas.js"></script></html>

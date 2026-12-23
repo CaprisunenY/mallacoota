@@ -2,15 +2,23 @@ MALLACOOTA AFTER THE FIRE
 Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
 Open index.html in a current desktop browser. Follow Next through nine chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
-The report begins with the fire sequence (pp. 2–7), then examines Sentinel-2 change, the longer MODIS record and uncertainty. References are on pp. 25–26 and on the relevant plates.
+The abstract and study map come first (pp. 2–3), followed by the fire sequence (pp. 4–9). The analytical core tests Sentinel-2 change, the longer regional MODIS record and uncertainty. References appear on pp. 25–26 and on the relevant plates.
 
 CONTEXT AND PROJECTION
 WGS 84 / UTM 55S (EPSG:32755). The projected grid uses 20 m cells with bounds 707420, 5819300, 762980, 5866020 m. Outside the analysis boundary the background is a muted Copernicus Sentinel-2 T55HGU true-colour composite, 21 November 2019. It remains constant across dates. It must not be interpreted as contemporaneous with the thematic data. The Australia locator uses Natural Earth 1:110m. Tilted views are for orientation. Return to the top view for spatial comparisons.
 
 HISTORY.CSV
 ERA5 via Open-Meteo. Annual precipitation (mm) and annual mean of daily maximum air temperature (°C), 1981–2025. All 16,436 local days are present. Requested point 37.55 S, 149.65 E. Returned grid point 37.50 S, 149.75 E. The 2019 total includes the last days of the year. It describes the calendar year and cannot establish the fuel state on the day of ignition.
-Terra MOD13Q1 v061, 2001–2026. A local 25 × 25 subset near 37.55 S, 149.65 E. Per pixel, take the median NDVI over three 16-day composites beginning on days 017, 033 and 049. Scale by 0.0001 and retain −0.2 to 1.0. Take the spatial median, requiring at least 313 pixels. The primary series uses reliability 0. The comparison includes reliability 1. Blank fields are unavailable. The fixed-support check uses 567 pixels with good observations in all 26 summers.
-Example request https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=-37.55&longitude=149.65&startDate=A2020017&endDate=A2020049&kmAboveBelow=3&kmLeftRight=3
+Terra MOD13Q1 v061, 2001–2026. A regional subset from ORNL DAAC covers the study boundary. Convert the native sinusoidal centres to UTM 55S. Use the same display outline for the two MODIS products. 27,100 centres fall inside. For each centre take the median NDVI over the good observations in three 16-day composites beginning on days 017, 033 and 049. These windows extend into March. Scale by 0.0001 and retain −0.2 to 1.0. Take the spatial median, requiring at least half the candidate centres. The primary series uses reliability 0. The comparison includes reliability 1. Blank fields are unavailable. The fixed-support check uses 24,065 centres with good observations in all 26 summers. This footprint includes unburned land.
+Example request https://modis.ornl.gov/rst/api/v1/MOD13Q1/subset?latitude=-37.55&longitude=149.65&band=250m_16_days_NDVI&startDate=A2020017&endDate=A2020049&kmAboveBelow=32&kmLeftRight=76
+Use the same request for band 250m_16_days_pixel_reliability.
+
+GRID_NDVI.CSV
+Regional 1 km UTM squares. West and north coordinates in metres identify the upper left corner. Each column gives the median of the per-centre values in that square for one year, rounded to four decimals. Require five good centres. Empty fields denote insufficient data. Omit squares with no estimate in any year. The chart uses the individual centres before spatial aggregation. Aggregated maps should not be used to recompute the regional median.
+
+GRID_BURN.CSV
+Anchored at 707420 E, 5866020 N. The grid contains 1,514 squares intersecting at least one MCD64A1 centre. All six eligible categories take part in the vote, including no date. A class needs more than half of the eligible centres. Counts are not surface estimates, especially along the boundary.
+Class 0 fewer than three eligible centres, 1 December, 2 January 1–5, 3 January 6–15, 4 January 16–31, 5 February, 6 no mapped date, 7 no strict majority. Counts by class are 126, 551, 208, 242, 3, 27, 140 and 217. No smoothing or date interpolation. Use the source grid and uncertainty selector to inspect individual MODIS estimates. Oblique shapes result from transforming the sinusoidal grid into UTM, not motion of the fire.
 
 WEATHER.CSV
 Hourly ERA5 air temperature, relative humidity at 2 m and wind at 10 m, 29 December 2019 to 5 January 2020. Wind bearings are meteorological directions of origin. Map arrows point downwind. One model grid point cannot resolve local gusts.

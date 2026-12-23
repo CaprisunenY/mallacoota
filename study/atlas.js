@@ -395,7 +395,7 @@ function view(c){
  if(c===0)content=read+range('Year',1981,2025,year)+'<div class="row"><small>1981</small><small>Annual precipitation</small><small>2025</small></div>'
  if(c===1)content='<strong>15:13</strong>'+line('First Suomi NPP detections','20 points')+'<p class="note">The nearest of these 20 centres lies 28.9 km from town. Terra recorded two anomalies at 11:26, before the reported ignition period. We cannot assign them to Banana Track.</p>'
  if(c===2)content=read+range('Local hour',24,71,hour)+'<div class="row"><button id="early">31 Dec · 04:00</button><button id="late">31 Dec · 07:00</button><button id="impactHour">≈08:00</button></div>'
- if(c===3)content='<button id="openSky">Why the gap? · 22 Himawari images ↗</button><small>Four observations · AEDT</small><div class="satrow">'+passSteps.map(([d,s,t],i)=>'<button data-pass="'+i+'" title="'+s+'">'+['30 Dec','31 Dec','31 Dec','1 Jan'][i]+'<b>'+t+'</b></button>').join('')+'</div><small>Daily totals by platform · AEDT</small><div class="satrow">'+Object.keys(D.platforms).map(s=>'<button data-s="'+s+'">'+s+'<b></b></button>').join('')+'</div>'+read+'<div class="row note"><span>29 Dec</span><span>Daily count</span><span>1 Mar</span></div>'+range('Local day',0,days.length-1,day)+'<div class="row"><button id="play">▶ Play</button><select aria-label="Overpass time" id="times"></select><button id="gap">31 Dec</button></div><p class="note"><label><input id="prior" style="width:auto" type="checkbox"> Show previous day as blue rings</label><br>VIIRS samples at 375 m and MODIS at 1 km nominally. Timing, smoke and cloud can change what each pass sees. A zero is not an all-clear.</p>'
+ if(c===3)content='<button id="openSky">Why the gap? · 22 Himawari images ↗</button><button id="openMask">Check MODIS pixel flags ↗</button><small>Four observations · AEDT</small><div class="satrow">'+passSteps.map(([d,s,t],i)=>'<button data-pass="'+i+'" title="'+s+'">'+['30 Dec','31 Dec','31 Dec','1 Jan'][i]+'<b>'+t+'</b></button>').join('')+'</div><small>Daily totals by platform · AEDT</small><div class="satrow">'+Object.keys(D.platforms).map(s=>'<button data-s="'+s+'">'+s+'<b></b></button>').join('')+'</div>'+read+'<div class="row note"><span>29 Dec</span><span>Daily count</span><span>1 Mar</span></div>'+range('Local day',0,days.length-1,day)+'<div class="row"><button id="play">▶ Play</button><select aria-label="Overpass time" id="times"></select><button id="gap">31 Dec</button></div><p class="note"><label><input id="prior" style="width:auto" type="checkbox"> Show previous day as blue rings</label><br>VIIRS samples at 375 m and MODIS at 1 km nominally. Timing, smoke and cloud can change what each pass sees. A zero is not an all-clear.</p>'
  if(c===4){
  let dates=(k,label)=>'<label>'+label+' <select aria-label="'+label+' date">'+D.dates.map((s,i)=>'<option value="'+i+'" '+(i===k?'selected':'')+'>'+nice(s)+'</option>').join('')+'</select></label>'
  content='<select id="layer" aria-label="Layer" style="width:100%;margin-bottom:10px"><option>Natural colour</option><option>NDVI · Greenness</option><option>NDMI · Moisture sensitivity</option></select><div class="row">'+dates(left,'Left')+dates(right,'Right')+'</div>'+range('Image divider',0,100,split)+'<div id="legend"></div>'+'<p class="note">Drag the slider or divider at 1×. Drag to pan when zoomed. January 2026 has partial coverage.</p>'
@@ -405,7 +405,7 @@ function view(c){
  if(c===7)content='<div class="note">Across 3,142,251 shared pixels, mean NDVI was 0.0048 below 2019 and NDMI was 0.0216 lower. The map shows where those averages conceal opposite changes.</div>'+read+range('Minimum change in thousandths',0,50,Math.round(t*1000))+'<p class="note">Tap a class to isolate it, then tap again to reset. Select a coloured cell to inspect it. The 1,308 cells each have ≥50 ha observed. Dark areas fall outside the sample.</p><div id="detail"></div>'
  if(c===8)content='<select id="when" aria-label="Burn date display" style="width:100%"><option>1 km overview · majority period</option><option>Source grid · burn date</option><option>Source grid · uncertainty</option></select><div id="burnkey"></div><p class="note" id="explain"></p>'
  panel.innerHTML=content
- if(c===3)$('#openSky').onclick=openSky
+ if(c===3){$('#openSky').onclick=openSky;$('#openMask').onclick=openMask}
  if(c>=12){fireLayer=c===12?0:c===13?1:6;firePanel()}
  if(c===11){design=veg=0;pairPanel()}
  if(c===10){dropKey=0;daysBefore=180;dipPanel()}
@@ -537,7 +537,7 @@ Promise.all([T.grid,T.photos[0],...D.photos,D.severity,D.burn].map(pixels)).then
  $('#next').disabled=false;$('#next').onclick=()=>go(extras.includes(chapter)?14:route[(route.indexOf(chapter)+1)%12]);$('#back').onclick=()=>go(extras.includes(chapter)?14:route[route.indexOf(chapter)-1])
  $('#tilt').oninput=$('#ex').onchange=refresh;$('#flat').onclick=()=>{$('#tilt').value=+$('#tilt').value?0:50;refresh()}
  document.querySelectorAll('#appendices button').forEach((b,j)=>{b.disabled=false;b.onclick=()=>go(extras[j])})
- const restore=()=>{if($('#sky'))$('#sky').close();if(location.hash==='#himawari'){view(3);openSky()}else view(Math.max(0,hashes.indexOf(location.hash.slice(1))))}
+ const restore=()=>{if($('#sky'))$('#sky').close();if(location.hash==='#masks'){view(3);openMask()}else if(location.hash==='#himawari'){view(3);openSky()}else view(Math.max(0,hashes.indexOf(location.hash.slice(1))))}
  window.addEventListener('popstate',restore)
  restore()
 })
@@ -561,9 +561,9 @@ function openSky(){
  <p id="skyRead" aria-live="polite"></p>
  <strong>What the colours mean</strong><br>
  Pale areas are cold in the infrared. High cloud can hide heat below. Witnesses described smoke and darkness. This band alone cannot distinguish smoke from cloud or measure a fire’s temperature.
- <details><summary>11 acquisition windows · four satellites</summary><table>${slots.slice(1).map(([a,b,s])=>'<tr><td>'+a+' – '+b+'</td><td>'+s+'</td></tr>').join('')}</table>NASA catalogue footprints include the marker. Times cover whole granules. They do not guarantee a usable pixel.</details>
+ <button id="toMask">Check daily MODIS flags →</button><details><summary>11 acquisition windows · four satellites</summary><table>${slots.slice(1).map(([a,b,s])=>'<tr><td>'+a+' – '+b+'</td><td>'+s+'</td></tr>').join('')}</table>NASA catalogue footprints include the marker. Times cover whole granules. They do not guarantee a usable pixel.</details>
  <details><summary>Method, sources &amp; downloads</summary>
- JMA Himawari-8 AHI band 13, 10.4 µm. Selected scans at unequal intervals. Brightness temperature from header calibration, nearest pixel to the town marker, nominally 2 km at nadir. Approximate scan-line time rounded to a minute. Cloud height can shift apparent position. No parallax correction or polar fire masks. Adding low-confidence records in the local archive still gives zero centres within 5 km on 31 December.
+ JMA Himawari-8 AHI band 13, 10.4 µm. Selected scans at unequal intervals. Brightness temperature from header calibration, nearest pixel to the town marker, nominally 2 km at nadir. Approximate scan-line time rounded to a minute. Cloud height can shift apparent position. No parallax correction. Chapter 4 includes daily MODIS flags. Individual overpass masks were unavailable. Adding low-confidence records in the local archive still gives zero centres within 5 km on 31 December.
  <p><a id="rawSky">Original scan (.bz2)</a> · <a href="https://www.data.jma.go.jp/mscweb/en/himawari89/space_segment/hsd_sample/HS_D_users_guide_en_v13.pdf">JMA guide</a> · <a href="https://cmr.earthdata.nasa.gov/search/granules.json?short_name=MOD14&point=149.7569,-37.5603&temporal=2019-12-30T13:00:00Z,2019-12-31T12:59:59Z">NASA CMR example</a> · <a href="https://www.earthdata.nasa.gov/faq/firms-faq">FIRMS</a> · <a href="https://www.abc.net.au/news/2019-12-31/victoria-bushfire-mallacoota-residents-emergency/11833912">ABC eyewitnesses</a> · <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/">Natural Earth coast</a></p>
  <button id="btCSV">Himawari CSV</button> <button id="slotsCSV">Acquisitions CSV</button></details></div></section>`
  document.body.append(dlg)
@@ -577,11 +577,55 @@ function openSky(){
   $('#skyNum').textContent=(j+1)+' / 22'
   $('#prevSky').disabled=j===0;$('#nextSky').disabled=j===21
   dlg.querySelectorAll('[data-sky]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sky===j))
-  $('#skyRead').textContent=j<6?'Before impact, several polar windows crossed the study area. The last ended at 03:06, nearly five hours before the fire reached town.':j<10?'At 07:59 and 08:09, the town pixel measured −40.7 and −38.4 °C. These cold values suggest high cloud. No polar acquisition coincided with impact.':j<13?'Terra recorded three centres across the study area at 11:14. Himawari measured about −55 °C just before and after. High cloud likely obscured the surface.':j<19?'At 15:19 the pixel measured −30.0 °C. Ten minutes later it reached −3.9 °C. The scene changed rapidly around the NOAA-20 and Aqua acquisitions.':j<21?'At 23:15 Terra recorded five centres within 10 km, the closest 8.7 km away. The warmer signal around this pass weakens a high-cloud explanation. Smaller hot areas can escape a 1 km pixel test.':'At 01:56 on 1 January, Suomi NPP recorded 111 centres inside 5 km. The earlier Terra scene was similarly warm. Sensor resolution and changing fire activity could both matter.'
+  $('#skyRead').textContent=j<6?'Before impact, several polar windows crossed the study area. The last ended at 03:06, nearly five hours before the fire reached town.':j<10?'At 07:59 and 08:09, the town pixel measured −40.7 and −38.4 °C. These cold values suggest high cloud. No polar acquisition coincided with impact.':j<13?'Terra recorded three centres across the study area at 11:14. Himawari measured about −55 °C just before and after. High cloud is plausible. The daily Terra mask mixes two daytime passes and cannot isolate this one.':j<19?'At 15:19 the pixel measured −30.0 °C. Ten minutes later it reached −3.9 °C. The scene changed rapidly around the NOAA-20 and Aqua acquisitions.':j<21?'At 23:15 Terra recorded five centres within 10 km, the closest 8.7 km away. The warmer signal around this pass weakens a high-cloud explanation. Smaller hot areas can escape a 1 km pixel test.':'At 01:56 on 1 January, Suomi NPP recorded 111 centres inside 5 km. The earlier Terra scene was similarly warm. Sensor resolution and changing fire activity could both matter.'
  }
  slider.oninput=()=>show(+slider.value)
  $('#prevSky').onclick=()=>show(+slider.value-1);$('#nextSky').onclick=()=>show(+slider.value+1)
  dlg.querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>show(+b.dataset.sky))
  $('#btCSV').onclick=()=>download('himawari',bt);$('#slotsCSV').onclick=()=>download('granules',slots)
+ $('#toMask').onclick=()=>{dlg.onclose=null;dlg.close();dlg.remove();history.replaceState(null,'','#masks');openMask()}
  $('#leaveSky').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.remove();if(location.hash==='#himawari')history.replaceState(null,'','#4')};show(7);dlg.showModal()
+}
+
+function openMask(){
+ stop()
+ const [images,table]=D.masks
+ const dlg=document.createElement('dialog')
+ dlg.id='sky';dlg.setAttribute('aria-label','MODIS daily fire masks')
+ dlg.innerHTML=`<header><strong>MALLACOOTA　 /　 MODIS QUALITY FLAGS</strong><button id="leaveMask">Close ×</button></header>
+ <section><div><div class="skytime" id="qaTitle"></div>
+ <div style="position:relative"><img style="display:block;width:100%" id="maskImg" alt="MODIS fire mask around the Mallacoota locator"><svg id="qapoints" viewBox="0 0 700 700" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true"></svg></div>
+ <div id="maskKey"></div>
+ Orange circle · 5 km radius　 /　 Bar · 2 km<br>Gold · coast　 /　 Grid north up　 /　 UTM 55S<br>Dots · 94 cell centres inside the circle</div>
+ <div><h2>Which cells carry a cloud flag?</h2>
+ The local day spans two UTC dates. Choose a daily composite, then inspect the day or night flag. The map shows the class retained for each cell.
+ <div id="skySteps">${['Terra · 30','Aqua · 30','Terra · 31','Aqua · 31'].map((s,j)=>'<button data-qa="'+j+'">'+s+'</button>').join('')}</div>
+ <div id="phase">${['All cells','Day flag','Night flag'].map((s,j)=>'<button data-phase="'+j+'">'+s+'</button>').join(' ')}</div>
+ <p id="skyRead" aria-live="polite"></p><div id="qaExplain"></div>
+ <p><strong>Limits of the evidence</strong><br>MODIS can retain a non-fire class over a cloud flag from another pass. A non-fire cell can still contain a small or obscured fire. We could not obtain the individual MODIS or VIIRS fire masks. No mask establishes a smoke effect here.</p>
+ <button id="qaCSV">Download 376 records ↓</button> <button id="toSky">Compare Himawari →</button>
+ <details><summary>Method and source files</summary>NASA MOD14A1 and MYD14A1 C6.1, tile h29v12, bands 4 and 5 of the file starting 27 Dec 2019. Count original grid centres within 5 km of 149.7569° E, 37.5603° S. FireMask codes 3, 4 and 5 mean non-fire water, cloud and non-fire land. QA bits 0–1 distinguish water, coast and land. Bit 2 records day or night. Surface flags can vary. Counts are cells, not area. Windows come from NASA CMR for the surrounding rectangle. Coastline from Natural Earth.<br>
+ <a href="https://ladsweb.modaps.eosdis.nasa.gov/filespec/MODIS/6/MOD14A1" target="_blank" rel="noopener">NASA codes</a> · <a href="https://planetarycomputer.microsoft.com/dataset/modis-14A1-061" target="_blank" rel="noopener">Planetary Computer</a></details></div></section>`
+ document.body.append(dlg)
+ let current=0,phase=0
+ function paint(){
+  const data=table.slice(1+94*current,95+94*current)
+  const rows=data.filter(a=>!phase||a[10]===['','day','night'][phase])
+  const land=rows.filter(a=>a[9]==='land'),cloud=a=>a.filter(r=>r[7]===4).length
+  $('#qaTitle').textContent=data[0][0]+'　 /　 '+(current<2?'30':'31')+' DEC 2019 UTC'
+  $('#maskImg').src=images[current]
+  $('#maskKey').innerHTML=[['#faf5e8','Cloud'],['#5e915f','Non-fire land'],['#367399','Non-fire water'],['#a28da8','Unknown'],['#a12744','Fire']].map(([c,t])=>'<span style="display:inline-block;margin-right:10px"><i style="display:inline-block;width:11px;height:11px;background:'+c+'"></i> '+t+'</span>').join('')
+  $('#qapoints').innerHTML=phase?rows.map(r=>'<circle cx="'+(350+(r[4]-743510.85)/20)+'" cy="'+(350-(r[5]-5839395.77275)/20)+'" r="11" fill="none" stroke="#ad117e" stroke-width="5"/>').join(''):''
+  $('#skyRead').textContent=(phase?'Pink rings · '+rows.length+' of 94 cells. ':'')+(rows.length?cloud(rows)+' of '+rows.length+' cells carry a cloud flag. '+(land.length?'Among QA land cells, '+cloud(land)+' of '+land.length+' are cloudy. ':'No QA land cells. ')+'No fire class inside 5 km.':'No cells retained this flag.')
+  $('#qaExplain').textContent=['Only one Terra window intersects this circle on 30 December UTC. It starts at 00:10 on 31 December local time. All 94 flags are night. Cloud affected much of the scene nearly eight hours before impact.','Only one cell retained a night observation consistent with 01:45 on 31 December local time. The 93 daytime cells describe the previous local afternoon.','The two daytime windows start at 11:10 on 31 December and 10:15 on 1 January local time. Night windows start at 23:15 on 31 December and 00:50 on 1 January. These daily flags cannot isolate the 11:14 observation.','Only two cells retained daytime observations, both cloudy, consistent with the 15:25 window. The other 92 flags correspond to night on 1 January local time. They tell us little about the afternoon.'][current]
+  dlg.querySelectorAll('[data-qa]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.qa===current))
+  dlg.querySelectorAll('[data-phase]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.phase===phase))
+ }
+ dlg.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{current=+b.dataset.qa;paint()})
+ dlg.querySelectorAll('[data-phase]').forEach(b=>b.onclick=()=>{phase=+b.dataset.phase;paint()})
+ $('#qaCSV').onclick=()=>download('modis_qa',table)
+ $('#leaveMask').onclick=()=>dlg.close()
+ $('#toSky').onclick=()=>{dlg.onclose=null;dlg.close();dlg.remove();history.replaceState(null,'','#himawari');openSky()}
+ dlg.onclose=()=>{dlg.remove();if(location.hash==='#masks')history.replaceState(null,'','#4')}
+ paint();dlg.showModal()
 }

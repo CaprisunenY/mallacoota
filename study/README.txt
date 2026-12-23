@@ -46,6 +46,15 @@ Following the fire
 
 The twelve chapters follow drought, ignition, the wind shift, thermal detections, estimated burn dates, immediate impact, severity, terrain, unburned patches, regrowth, field evidence and the incomplete January 2026 view. Appendices A–C contain matching, later weather and threshold sensitivity. Old links #12, #11 and #9 still open these analyses. Use #terrain, #patches and #six-years for the new maps.
 
+The run to Mallacoota · Chapter 4 and pages 5–8
+
+passes.csv groups qualifying in-area FIRMS detections by satellite and AEDT minute. The 185 rows describe timestamps with detections. They do not form a schedule of satellite coverage. For each group measure straight-line UTM 55S distance from each centre to the atlas town locator (149.7569 E, 37.5603 S). The two illustrative radii, 5 and 10 km, do not outline the settlement. Use unrounded distances for counts. Distances are approximate because the marker is representative, the instruments sample finite footprints, and centre locations are rounded. On 31 December 2019, no retained centre lay within 5 km, but five lay within 10 km. Only centres in the mapped area are considered. Counts cannot locate ignition, prove absence of fire or trace the front. The independent account places impact around 08:00 AEDT.
+https://connectsci.au/es/article/72/2/139/73985/Meteorological-drivers-of-the-eastern-Victorian
+https://firms.modaps.eosdis.nasa.gov/
+
+Severity definitions · Victoria DELWP, section 2.2
+https://www.delwp.vic.gov.au/__data/assets/pdf_file/0023/542156/Summary_Report_May_2021_-_Accessible_Version_002.pdf#page=15
+
 Fire analysis · 2019–2026
 
 terrain.csv · All rates use eligible 20 m centre counts. High damage means severity classes 5 and 6 divided by classes 3–6. Unburned means class 2 divided by classes 2–6. Exclude class 0, unclassified and missing pixels. The mask requires both indices in all seven summers from 2019 to 2025. Forest means modelled 2005 Lowland Forest (EVC 16). EVC 29 is Damp Forest. Slope intervals in degrees are [0,5), [5,15), ≥15. Elevation intervals in metres are [0,50), [50,150), ≥150. Stream distance intervals are ≤100, >100 to 500, >500 m from the project watercourse grid. Exclude invalid terrain. Patches use four-neighbour connectivity on class 2. They describe the mapped mask, not verified biological refuges.

@@ -6,7 +6,7 @@ Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
 Twelve linked chapters follow the Black Summer fires in East Gippsland, from the dry conditions of 2019 and the ignition at Banana Track to satellite evidence of vegetation change. The maps compare active-fire observations with estimated burn dates and their uncertainty. The regional MODIS series spans 2001–2026. Each 1 km summary can be checked against the data guide. The burn-date view includes the native grid and its uncertainty. The regional ERA5 series covers 1981–2025.
 
-Each map has a method note. Open **Sources & data** to download eighteen CSV tables. See [the data guide](study/README.txt) for definitions, filters, coverage and reproducible checks. The report includes the summer baseline, spatial validation and sensitivity to the thresholds used for local comparisons.
+Each map has a method note. Open **Sources & data** to download nineteen CSV tables. See [the data guide](study/README.txt) for definitions, filters, coverage and reproducible checks. The report includes the summer baseline, spatial validation and sensitivity to the thresholds used for local comparisons.
 
 ## Files
 
@@ -17,6 +17,15 @@ Contains modified Copernicus Sentinel data (2019–2026). NASA FIRMS and ORNL DA
 Following the fire
 
 The twelve chapters follow drought, ignition, the wind shift, thermal detections, estimated burn dates, immediate impact, severity, terrain, unburned patches, regrowth, field evidence and the incomplete January 2026 view. Appendices A–C contain matching, later weather and threshold sensitivity. Old links #12, #11 and #9 still open these analyses. Use #terrain, #patches and #six-years for the new maps.
+
+The run to Mallacoota · Chapter 4 and pages 5–8
+
+passes.csv groups qualifying in-area FIRMS detections by satellite and AEDT minute. The 185 rows describe timestamps with detections. They do not form a schedule of satellite coverage. For each group measure straight-line UTM 55S distance from each centre to the atlas town locator (149.7569 E, 37.5603 S). The two illustrative radii, 5 and 10 km, do not outline the settlement. Use unrounded distances for counts. Distances are approximate because the marker is representative, the instruments sample finite footprints, and centre locations are rounded. On 31 December 2019, no retained centre lay within 5 km, but five lay within 10 km. Only centres in the mapped area are considered. Counts cannot locate ignition, prove absence of fire or trace the front. The independent account places impact around 08:00 AEDT.
+https://connectsci.au/es/article/72/2/139/73985/Meteorological-drivers-of-the-eastern-Victorian
+https://firms.modaps.eosdis.nasa.gov/
+
+Severity definitions · Victoria DELWP, section 2.2
+https://www.delwp.vic.gov.au/__data/assets/pdf_file/0023/542156/Summary_Report_May_2021_-_Accessible_Version_002.pdf#page=15
 
 Fire analysis · 2019–2026
 

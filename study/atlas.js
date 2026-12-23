@@ -55,6 +55,9 @@ function paint(){
  ctx.shadowColor='#030606';ctx.shadowBlur=5
  ctx.font='600 24px Segoe UI';ctx.fillStyle='#bad6d3';ctx.fillText('↑  N',60,75);ctx.fillRect(60,990,259.18*scale,3);ctx.fillText('10 km   E–W',60,976)
  ctx.shadowBlur=0
+ if(chapter===3&&!a){
+ ctx.save();ctx.beginPath();ctx.arc(X(935.4),Y(690.11,0),100,0,Math.PI*2);ctx.strokeStyle='#09232c';ctx.lineWidth=5;ctx.stroke();ctx.setLineDash([12,8]);ctx.strokeStyle='#78f1ff';ctx.lineWidth=3;ctx.stroke();ctx.restore()
+ }
  if(mode===0){
  let pts=(D.events[days[day]]||[]).filter(r=>!instant||r[3]===instant)
  if(chapter===3&&$('#prior')?.checked)for(let [x,y] of D.events[days[day-1]]||[]){
@@ -95,6 +98,10 @@ function paint(){
  if(p>=0){ctx.strokeStyle='white';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p%1600+8,Math.floor(p/1600)+8,20,0,7);ctx.stroke()}
  }
  if(chapter===6)label(90,145,'NDVI  /  '+summer)
+ if([1,2,3].includes(chapter)){
+ let title=chapter===2?D.hours[hour][0].slice(8,10)+' Dec   '+D.hours[hour][0].slice(11)+' AEDT   /   ERA5':nice(days[day])+'   ·   '+(chapter===1?'15:13':instant||'All day')+'   /   '+sensor
+ ctx.save();ctx.font='bold 30px Arial';ctx.fillStyle='#061820ee';ctx.fillRect(32,102,ctx.measureText(title).width+36,54);ctx.fillStyle='#fff';ctx.fillText(title,49,139);ctx.restore()
+ }
  marker([935.4,690.11],'Mallacoota','#fff',72);inset()
 }
 const days=Array.from({length:64},(_,i)=>new Date(Date.UTC(2019,11,29+i)).toISOString().slice(0,10))
@@ -110,22 +117,22 @@ const sources=[
 const chapters=[
  ['Dry year','East Gippsland  /  1981–2025','Before the lightning','The dashed line encloses 1,455 km² around Mallacoota. At the marked ERA5 point, 2019 was the driest of 45 years, 36% below the 1991–2020 mean. That helps explain the fire conditions. What ignited the fire?',
  'December’s accumulated Forest Fire Danger Index set a record for East Gippsland. The calendar-year precipitation total includes days after ignition. Annual precipitation sums from 16,436 complete local days at the returned ERA5 grid point (37.50° S, 149.75° E). The request was centred at 37.55° S, 149.65° E. The line marks the 30-year mean of 753.1 mm. This regional reanalysis cannot measure moisture in individual trees. The lowest total refers only to these 45 years.',[0,1]],
- ['Ignition','29 December 2019  /  AEDT','Lightning at Banana Track','Lightning ignited a fire north-west of Mallacoota. The fire ran towards the coast. Suomi NPP first detects heat here at 15:13. Terra recorded two anomalies within the study area at 11:26. These points cannot locate the lightning strike or prove the anomalies came from the same fire.',
+ ['Ignition','29 December 2019  /  AEDT','Lightning at Banana Track','Investigators attribute the Banana Track ignition to lightning in the early afternoon of 29 December. The fire first ran towards the coast. The dots west of town show the first Suomi NPP detections in our study area. They do not locate the strike.',
  'Terra’s two earlier anomalies are not attributed to the same fire. The ignition account comes from the CFA and the published event reconstruction. Orange dots are centres of Suomi NPP VIIRS thermal detections inside the study area, filtered to the first local Suomi NPP timestamp. No ignition coordinate is inferred. Other fires were already burning in East Gippsland.',[2,3,4]],
- ['Wind','30–31 December  /  AEDT','The wind turns','The CFA issued an emergency warning at 16:40 on 30 December. A dry cold front crossed eastern Victoria overnight. The surge of south-westerly wind behind it drove the fire into Mallacoota on the 31st. Compare 04:00 and 07:00 below.',
- 'The arrow points downwind on a north-up map. Its length scales with hourly ERA5 wind speed at 10 m. Bearings below give the direction the wind came from, clockwise from north. Temperature and relative humidity are at 2 m. Use the top view for wind direction. The grid cannot resolve local gusts or the exact fire front. The explanation of spread comes from the meteorological reconstruction.',[1,2,3]],
- ['Spread','29 Dec 2019 – 1 Mar 2020  /  AEDT','Where heat was detected','The fire reached town on 31 December. NOAA-20 recorded 126 detections across the study area. Select Suomi NPP to see the gap on that same day.',
- 'FIRMS, local GeoPackage. In-area type 0 records, nominal or high confidence. VIIRS C2 (375 m) on Suomi NPP and NOAA-20, MODIS C6.1 (1 km) on Terra and Aqua. Converted from UTC to AEDT (+11 h). Different pixel sizes and overpasses affect counts. Never sum across platforms to count fires. Several fires may appear. Daily totals include repeated detections. Equal circles represent detections of nominal or high confidence. Their diameter has no ground meaning. When enabled, blue rings show all detections on the previous local day. Northing is the median projected north coordinate of the selected points minus that of the town marker. It is not a distance travelled. Satellite timing, smoke and cloud leave gaps. The archive ends at 10:59 AEDT on 1 March. No spread rate or burned area can be derived from these counts alone.',[2,4,11]],
+ ['Wind','30–31 December  /  AEDT','The wind turns','The fire spread south-east on 30 December. The CFA issued a warning at 16:40. Overnight, a cold front shifted the wind. The published reconstruction links the south-westerly surge to impacts in Mallacoota from about 08:00 on 31 December.',
+ 'The arrow points downwind on a north-up map. The fire sequence comes from the reconstruction in section 4.4.3. Its length scales with hourly ERA5 wind speed at 10 m. Bearings below give the direction the wind came from, clockwise from north. Temperature and relative humidity are at 2 m. Use the top view for wind direction. The grid cannot resolve local gusts or the exact fire front. The explanation of spread comes from the meteorological reconstruction.',[1,2,3]],
+ ['Spread','29 Dec 2019 – 1 Mar 2020  /  AEDT','What did the satellites miss?','The fire reached Mallacoota around 08:00 on 31 December. Yet none of the four satellites recorded a qualifying centre within 5 km of town. Step through the observations to see the gap.',
+ 'FIRMS, local GeoPackage. In-area type 0 records, nominal or high confidence. VIIRS C2 (375 m) on Suomi NPP and NOAA-20, MODIS C6.1 (1 km) on Terra and Aqua. Converted from UTC to AEDT (+11 h). Different pixel sizes and overpasses affect counts. Never sum across platforms to count fires. Several fires may appear. Daily totals include repeated detections. Equal circles represent detections of nominal or high confidence. Their diameter has no ground meaning. When enabled, blue rings show all detections on the previous local day. Distances use UTM 55S from each detection centre to the town marker (149.7569° E, 37.5603° S). The 5 km and 10 km radii are illustrative, independent of the urban boundary. Only centres inside the study area count. The dashed cyan circle marks 5 km in plan view. A minimum distance is neither a front position nor a spread rate. The four shortcuts select individual observation times. Platform totals always cover the selected local day. The incident time comes from section 4.4.3 of the published reconstruction. Satellite timing, smoke and cloud leave gaps. The archive ends at 10:59 AEDT on 1 March. No spread rate or burned area can be derived from these counts alone.',[2,3,4,9,11]],
  ['Impact','Sentinel-2  /  10 acquisitions','A scar across the coast','Slide the dividing line to compare the coast before and after the fire. Start with November 2019 and January 2020. Then switch the right side to 2025 and follow the same ridges.',
  'Sentinel-2 L2A images in a common UTM frame. Natural colour is a display rendering. Greenness (NDVI) and moisture sensitivity (NDMI) use the formulas in Appendix C. The same colour scale applies to both sides of each index. Each date has its own cloud and quality mask. The slider changes the split, not the dates. November is the immediate pre-fire comparison. February 2019 is the summer baseline for index changes. Clouds remain visible in the photographs. Dark gaps indicate missing coverage, especially in January 2026. Compare like seasons before interpreting colour.',[5]],
- ['Severity','Victoria  /  2019–20','A patchwork of damage','The orange and red classes identify high damage and canopy burn. Compare these hills with the inlet. How much of the earlier greenness returned in the years that followed?',
- 'Victoria’s major-fire severity map, version 1, clipped to the study area. Six discrete classes are displayed without interpolation of class values. Dark gaps are outside the classified layer. The map describes effects on vegetation. It does not show flame height, direction or time of arrival.',[6]],
+ ['Severity','Victoria  /  2019–20','A patchwork of damage','Deep red marks canopy burn. The state map describes vegetation damage across several fires, including the Snowy Complex. Do the darkest patches follow elevation, slope or wind exposure?',
+ 'Victoria’s major-fire severity map, version 1, clipped to the study area. Six discrete classes are displayed without interpolation of class values. Dark gaps lack a severity estimate. Class 1 is unclassified non-woody land. Class 2 means more than 90% of canopy and understorey remained unburned. Class 3 includes a burned understorey. The other percentages describe canopy foliage. A scorched leaf is damaged by heat. Consumed foliage has burned away. The map describes effects on vegetation. It does not show flame height, direction or time of arrival.',[6]],
  ['Regrowth','Terra MODIS  /  2001–2026','How far did greenness fall?','Compare the 2020 drop with 19 earlier summers across the study area. Move to 2022 and 2025. The dashed chart line marks the pre-fire median.',
  'Terra MOD13Q1 v061, nominal 250 m. Across the study area, 27,100 native pixel centres are candidates. For each centre, take the median NDVI (greenness) of good observations (reliability 0, scale 0.0001) from three 16-day composites starting on days 17, 33 and 49. The 1 km UTM grid starts at 707420 E, 5866020 N. The chart takes the median across all good centres each summer. The map shows medians per 1 km square with at least five good centres. Counts can vary by year. The fixed-sample check retains '+HIST.support.toLocaleString('en-AU')+' centres with data in every summer. These observations include unburned land. MODIS and Sentinel-2 differ in resolution, timing and spatial support.',[7,8]],
  ['Moisture','Sentinel-2  /  2019–2025','Did both signals return?','Only 10 of 1,308 cells gained at least 0.020 in NDVI while losing at least 0.020 in NDMI. Set the threshold to zero and the count rises to 167.',
  'Each 1 km cell needs at least 50 ha of valid land shared across seven summers. The pixel mean uses the whole common support. The map counts eligible cells, giving each equal weight. Both absolute changes in cell means must meet the chosen threshold. NDVI uses (B08 − B04)/(B08 + B04), NDMI uses (B8A − B11)/(B8A + B11). L2A reflectance, SCL mask and a common 20 m grid. The two January 2023 observations are combined in the annual series and shown separately in the image viewer. Differences are 2025 minus 2019. The sample includes unburned land. The threshold is exploratory. NDMI is sensitive to moisture and canopy structure and cannot diagnose drought alone.',[5]]]
 sources.push(['Schroeder et al. · VIIRS active fire algorithm','https://www.sciencedirect.com/science/article/abs/pii/S0034425713004483'],['Giglio et al. · MODIS burned area algorithm','https://www.sciencedirect.com/science/article/pii/S0034425718303705'],['MCD64A1 · band definitions and QA','https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD64A1'],['NASA · Terra and Aqua MCD64A1 v061','https://doi.org/10.5067/MODIS/MCD64A1.061'])
-chapters.push(['Burn date','Dec 2019 – Feb 2020  /  Terra + Aqua','When did the ground burn?','December dominates in the south. Many northern cells fall in January. Compare the summary with the source grid and its uncertainty before drawing a timeline.','MCD64A1 v061, nominal 500 m sinusoidal grid. Three monthly products. Require land and sufficient data in all three months (QA bits 0 and 1). Use the earliest positive Burn Date, interpreted as day of year, and its reported uncertainty. These product dates are not AEDT overpass times. Statistics use native centres inside the display outline. The overview groups native centres by 1 km UTM squares, anchored at 707420 E, 5866020 N. A period or no-date class must have more than half of at least three eligible centres. Otherwise show mixed or insufficient support. Native layers use nearest-neighbour reprojection. Their slant follows the sinusoidal grid. No interpolation between dates. The algorithm also uses active-fire inputs, so agreement is not independent validation. Estimates can predate the local ignition. No burn date means no burn mapped by this product.',[8,12,13,14]])
+chapters.push(['Burn date','Dec 2019 – Feb 2020  /  Terra + Aqua','When did the ground burn?','December dominates in the south. Many northern cells fall in January. Several fires contributed to this pattern. The dates cannot trace a single moving front.','MCD64A1 v061, nominal 500 m sinusoidal grid. Three monthly products. Require land and sufficient data in all three months (QA bits 0 and 1). Use the earliest positive Burn Date, interpreted as day of year, and its reported uncertainty. These product dates are not AEDT overpass times. Statistics use native centres inside the display outline. The overview groups native centres by 1 km UTM squares, anchored at 707420 E, 5866020 N. A period or no-date class must have more than half of at least three eligible centres. Otherwise show mixed or insufficient support. Native layers use nearest-neighbour reprojection. Their slant follows the sinusoidal grid. No interpolation between dates. The algorithm also uses active-fire inputs, so agreement is not independent validation. Estimates can predate the local ignition. No burn date means no burn mapped by this product.',[8,12,13,14]])
 const surveySource=sources.length
 sources.push(['East Gippsland’s Range Restricted Flora · survey findings on SWIFFT','https://www.swifft.net.au/cb_pages/team_east_gippslands_range_restricted_flora.php'],['Shipwreck Creek campground · BOG Places','https://www.bushtrackerownersgroup.asn.au/places/78487/vic%2Bshipwreck-creek-campground'],['Bastion Point · Mapcarta','https://mapcarta.com/16757010'])
 chapters.push(['Fieldwork','Botanical surveys  /  2021–22','What grew back?','A green pixel can hide two different stories. Botanists found new seedlings on the coast and surviving stems putting out fresh leaves at Shipwreck Creek.',
@@ -245,6 +252,10 @@ terrainNote+'Terrain comes from the Vicmap elevation grid. Aspect is the downslo
 terrainNote+'Distance uses the project raster of distance to mapped watercourses. A channel can be dry. Modelled vegetation in 2005 is a proxy for vegetation before the fire. Patches are edge-connected groups of class 2 pixels on the common mask. Gaps can split them. One hectare requires 25 pixels. Classification errors and mixed pixels are possible. No field census verifies survival inside these patches.',[6,sources.length-2,sources.length-1]],
 ['Six years','28 January 2026  /  Partial coverage','What remained six years later?','The largest immediate loss of greenness occurred where the canopy burned. In the portion still visible in 2026, that class remained below its 2019 mean. Does the difference hold within the same neighbourhoods?',
 terrainNote+'We require valid NDVI and NDMI on 28 January 2026 as well as the seven earlier summers. Changes subtract 13 February 2019 from each date. Class means include all retained pixels, even in sparse squares. Negative values mean lower reflectance indices. The 0.05 threshold is descriptive. For a local check, compare canopy burn and low severity in each square with at least 50 pixels per class, then weight squares equally. Repeat at 125 and 250. Weather, acquisition dates and selective coverage prevent causal attribution. Spectral change alone cannot establish canopy height, tree mortality or species recovery. A separate two-date test uses all pixels valid for both indices in 2019 and 2026. We resampled eligible squares 4,000 times at each grid size. The percentile ranges in endpoints.csv describe spatial sensitivity and do not account for missing areas or all spatial dependence.',[5,6,surveySource]])
+const severityNames=['Non-woody · unclassified','Unburned · >90% unaffected','Low · <20% scorched','Moderate · 20–80% scorched','High · >80% scorched','Canopy burn · >20% consumed']
+const severityPalette=['#858993','#e3edf7','#fed976','#fd993e','#d74524','#831535']
+sources.push(['Victoria · forest fire severity definitions, section 2.2','https://www.delwp.vic.gov.au/__data/assets/pdf_file/0023/542156/Summary_Report_May_2021_-_Accessible_Version_002.pdf#page=15'])
+chapters[5][5].push(sources.length-1)
 const route=[0,1,2,3,8,4,5,12,13,6,9,14],extras=[11,10,7]
 const hashes=['1','2','3','4','6','7','8','9','5','10','11','12','terrain','patches','six-years']
 const fireTitles=['High damage / burned land','Mapped unburned share','Slopes facing 353°','Slopes facing 220°']
@@ -285,7 +296,7 @@ function firePanel(){
  let html=''
  if(chapter===12){
  html=select('terrainLayer','Terrain test',['Damage share','04:00 · wind from 353°','07:00 · wind from 220°'],k?k-1:0)
- html+=k?table([['High damage','Facing wind','Opposite'],['04:00 · N','68.5%','62.5%'],['07:00 · SW','62.5%','67.4%']])+'The contrast reverses after the wind turns. The map shows how much burned hillslope faces the selected wind. We cannot tell which slopes burned at that hour.':table([['High damage','All','Lowland forest'],['Below 50 m¹','54.7%','57.2%'],['50 to <150 m','65.8%','71.2%'],['150 m or more','73.0%','74.2%'],['Slope <5°','68.8%','71.1%'],['Slope ≥15°','57.9%','65.9%']])+'¹ From sea level. In lowland forest at 150 m or higher, steep slopes had more high damage than gentle ones (73.1% vs 68.6%). At 50 to <150 m the order reversed (60.4% vs 73.7%).'
+ html+=k?table([['High damage','Facing wind','Opposite'],['04:00 · N','68.5%','62.5%'],['07:00 · SW','62.5%','67.4%']])+'The higher share switches sides when we change the reference bearing. The map shows how much burned hillslope faces the selected wind. We cannot tell which slopes burned at that hour.':table([['High damage','All','Lowland forest'],['Below 50 m¹','54.7%','57.2%'],['50 to <150 m','65.8%','71.2%'],['150 m or more','73.0%','74.2%'],['Slope <5°','68.8%','71.1%'],['Slope ≥15°','57.9%','65.9%']])+'¹ From sea level. In lowland forest at 150 m or higher, steep slopes had more high damage than gentle ones (73.1% vs 68.6%). At 50 to <150 m the order reversed (60.4% vs 73.7%).'
  }else if(chapter===13){
  html=table([['Mapped unburned','Share'],['Warm temperate rainforest','12.59%'],['Riparian forest','8.97%'],['Lowland forest','2.17%']])+table([['Stream distance','All','Lowland forest'],['Up to 100 m','3.16%','2.13%'],['Over 100 to 500 m','2.30%','2.22%']])+'The apparent advantage near streams disappears within lowland forest. Vegetation and terrain may matter together. Only 363 of 9,524 patches cover at least one hectare. The map shows where those pixels cluster, especially in the north.'
  }else{
@@ -324,22 +335,26 @@ function controls(){
  }
  if(chapter===2){
  let [s,temp,rh,speed,bearing]=D.hours[hour]
- p.innerHTML='<strong>'+s.slice(8,10)+' Dec　'+s.slice(11)+'</strong>'+line('Wind from '+bearing+'°',speed+' km/h')+line('Air temperature',temp+' °C')+line('Relative humidity',rh+'%')+'<p class="note">Arrow points downwind. One ERA5 grid point.</p>'
+ p.innerHTML='<strong>'+s.slice(8,10)+' Dec　'+s.slice(11)+'</strong>'+line('Wind from '+bearing+'°',speed+' km/h')+line('Air temperature',temp+' °C')+line('Relative humidity',rh+'%')+'<p class="note">The arrow shows where the wind blew, not where the flames travelled.</p>'
  }
  if(chapter===3){
  $('#cartokey span').innerHTML='<i class="key" style="border-radius:50%;background:#ffae49"></i>One '+(sensor==='Aqua'||sensor==='Terra'?'MODIS':'VIIRS')+' detection'
  let s=days[day],list=D.events[s]||[],n=list.filter(r=>!instant||r[3]===instant).length
- document.querySelectorAll('.satrow button').forEach(b=>{b.setAttribute('aria-pressed',sensor===b.dataset.s);b.querySelector('b').textContent=num(D.platforms[b.dataset.s][s]?.length||0)})
- p.innerHTML='<strong>'+nice(s)+'</strong>'+line(sensor+' detections',num(n))+bars(days.map(k=>D.events[k]?.length||0),day,2000)+(n?'':'<p class="note">'+(day===2?'The fire reached town today. ':'')+'No satellite points in this sample. Fire may still be present.</p>')
+ document.querySelectorAll('button[data-s]').forEach(b=>{b.setAttribute('aria-pressed',sensor===b.dataset.s);b.querySelector('b').textContent=num(D.platforms[b.dataset.s][s]?.length||0)})
+ p.innerHTML='<strong>'+nice(s)+'</strong>'+line(sensor+' · '+(instant||'all day'),num(n))+bars(days.map(k=>D.events[k]?.length||0),day,2000)+(n?'':'<p class="note">'+(day===2?'The fire reached town today. ':'')+'No satellite points in this sample. Fire may still be present.</p>')
  if(n){
- let pos=list.filter(r=>!instant||r[3]===instant).map(a=>a[1]).sort((a,b)=>a-b),mid=(pos[Math.floor(n/2)]+pos[Math.floor((n-1)/2)])/2,d=(690.11-mid)*46.72/1211
- p.innerHTML+=line('Median northing relative to town',Math.abs(d).toFixed(1)+' km '+(d>=0?'N':'S'))
+ let selected=D.passes.filter(r=>r[0]===s&&r[2]===sensor&&(!instant||r[1]===instant))
+ let nearby=k=>selected.reduce((sum,r)=>sum+r[k],0)
+ p.innerHTML+=line('Closest centre to town',Math.min(...selected.map(r=>r[4])).toFixed(1)+' km')
+ p.innerHTML+=line('Within 5 km / 10 km',nearby(5)+' / '+nearby(6))
  }
  let guide=['The first local cluster appears west of the inlet.','More thermal points appear in the west. The emergency warning comes at 16:40.','','Choose 01:56 to see the overnight detections across a much wider area.','Look at the clusters north of the inlet.','Compare the inland ridges with the previous day.','The northern ridges stand out. Compare 5 January to see how quickly the pattern shifts.','Heat detections cluster north of the town.']
  if(sensor==="Suomi NPP"&&day<8&&day!==2)p.innerHTML+='<p class="note">'+guide[day]+'</p>'
- if(day===2&&n)p.innerHTML+='<p class="note">These are snapshots. The next map asks when the land surface changed.</p>'
+ if(day===2&&n)p.innerHTML+='<p class="note">31 Dec · All four platforms combined show 0 centres within 5 km and 5 within 10 km. Earlier and later views cannot establish arrival time.</p>'
  let select=$('#times')
  if(select.dataset.s!==s){select.dataset.s=s;select.innerHTML='<option value="">All times</option>'+[...new Set(list.map(r=>r[3]))].map(i=>'<option>'+i+'</option>').join('');select.disabled=!list.length}
+ select.value=instant
+ document.querySelectorAll('[data-pass]').forEach((el,i)=>el.setAttribute('aria-pressed',String(day===passSteps[i][0]&&sensor===passSteps[i][1]&&instant===passSteps[i][2])))
  }
  if(chapter===6){
  document.querySelectorAll('[data-year]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.year===summer))
@@ -360,13 +375,15 @@ function selectCell(i){
 }
 
 
+
+const passSteps=[[1,'Suomi NPP','14:54'],[2,'NOAA-20','01:25'],[2,'Terra','23:15'],[3,'Suomi NPP','01:56']]
 let focusClass=-1
 function view(c){
  focusClass=-1
  plain=false;$('#compareBg').setAttribute('aria-pressed',false);$('#compareBg').textContent='Satellite'
- stop();resetZoom();chapter=c;mode=[5,0,5,0,1,4,3,2,6,5,5,5,5,5,5][c];sensor=c===3?'NOAA-20':'Suomi NPP';D.events=D.platforms[sensor];showError=false;let step=route.indexOf(c);instant='';if(c===1)day=0;if(c===3)day=2;grouped=true
+ stop();resetZoom();chapter=c;mode=[5,0,5,0,1,4,3,2,6,5,5,5,5,5,5][c];sensor=c===3?'NOAA-20':'Suomi NPP';D.events=D.platforms[sensor];showError=false;let step=route.indexOf(c);instant='';if(c===1)day=0;if(c===2)hour=52;if(c===3)day=2;grouped=true
  $('#tilt').value=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0][c]
- let fixed=[2,4,5,6,7,8,9,10,11,12,13,14].includes(c);cv.style.touchAction=c===4?'pan-y':'auto'
+ let fixed=[2,3,4,5,6,7,8,9,10,11,12,13,14].includes(c);cv.style.touchAction=c===4?'pan-y':'auto'
  for(let el of [$('#tilt').parentElement,$('#ex').parentElement,$('#flat')])el.hidden=fixed
  $('#cartokey').innerHTML=c>=12?'1 km squares · ≥10 ha per estimate | Dashed study limit · Sentinel-2 backdrop, 21 Nov 2019':c===11?'Dashed line · 1 km buffer | Sentinel-2 backdrop · 21 Nov 2019':c===10?'80 m means · Satellite backdrop where coverage is insufficient · 21 Nov 2019':c===9?'Shared pixels · 2019–25 | Sentinel-2 backdrop · 21 Nov 2019':(c===8?'MODIS · 500 m':mapkey(c))+'<span>┄ Study limit · Sentinel-2 backdrop, 21 Nov 2019</span>';$('#tip').hidden=true;$('#method').open=false
  let [name,tag,title,lead,method,refs]=chapters[c]
@@ -376,15 +393,15 @@ function view(c){
  document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-current',j===step))
  let content='',read='<div id="readout"></div>'
  if(c===0)content=read+range('Year',1981,2025,year)+'<div class="row"><small>1981</small><small>Annual precipitation</small><small>2025</small></div>'
- if(c===1)content='<strong>15:13</strong>'+line('First Suomi NPP detections','20 points')+'<p class="note">The orange points are satellite observations. The town sits on the southern shore of Mallacoota Inlet.</p>'
- if(c===2)content=read+range('Local hour',24,71,hour)+'<div class="row"><button id="early">31 Dec · 04:00</button><button id="late">31 Dec · 07:00</button></div>'
- if(c===3)content='<div class="satrow">'+Object.keys(D.platforms).map(s=>'<button data-s="'+s+'">'+s+'<b></b></button>').join('')+'</div>'+read+'<div class="row note"><span>29 Dec</span><span>Daily count</span><span>1 Mar</span></div>'+range('Local day',0,days.length-1,day)+'<div class="row"><button id="play">▶ Play</button><select aria-label="Overpass time" id="times"></select><button id="gap">31 Dec</button></div><p class="note"><label><input id="prior" style="width:auto" type="checkbox"> Show previous day as blue rings</label><br>Daily totals include all passes. No interpolation.</p>'
+ if(c===1)content='<strong>15:13</strong>'+line('First Suomi NPP detections','20 points')+'<p class="note">The nearest of these 20 centres lies 28.9 km from town. Terra recorded two anomalies at 11:26, before the reported ignition period. We cannot assign them to Banana Track.</p>'
+ if(c===2)content=read+range('Local hour',24,71,hour)+'<div class="row"><button id="early">31 Dec · 04:00</button><button id="late">31 Dec · 07:00</button><button id="impactHour">≈08:00</button></div>'
+ if(c===3)content='<small>Four observations · AEDT</small><div class="satrow">'+passSteps.map(([d,s,t],i)=>'<button data-pass="'+i+'" title="'+s+'">'+['30 Dec','31 Dec','31 Dec','1 Jan'][i]+'<b>'+t+'</b></button>').join('')+'</div><small>Daily totals by platform · AEDT</small><div class="satrow">'+Object.keys(D.platforms).map(s=>'<button data-s="'+s+'">'+s+'<b></b></button>').join('')+'</div>'+read+'<div class="row note"><span>29 Dec</span><span>Daily count</span><span>1 Mar</span></div>'+range('Local day',0,days.length-1,day)+'<div class="row"><button id="play">▶ Play</button><select aria-label="Overpass time" id="times"></select><button id="gap">31 Dec</button></div><p class="note"><label><input id="prior" style="width:auto" type="checkbox"> Show previous day as blue rings</label><br>VIIRS samples at 375 m and MODIS at 1 km nominally. Timing, smoke and cloud can change what each pass sees. A zero is not an all-clear.</p>'
  if(c===4){
  let dates=(k,label)=>'<label>'+label+' <select aria-label="'+label+' date">'+D.dates.map((s,i)=>'<option value="'+i+'" '+(i===k?'selected':'')+'>'+nice(s)+'</option>').join('')+'</select></label>'
  content='<select id="layer" aria-label="Layer" style="width:100%;margin-bottom:10px"><option>Natural colour</option><option>NDVI · Greenness</option><option>NDMI · Moisture sensitivity</option></select><div class="row">'+dates(left,'Left')+dates(right,'Right')+'</div>'+range('Image divider',0,100,split)+'<div id="legend"></div>'+'<p class="note">Drag the slider or divider at 1×. Drag to pan when zoomed. January 2026 has partial coverage.</p>'
  }
- if(c===5)content=keys(['Unclassified','Unburned','Low','Moderate','High','Canopy burnt'],['#858993','#e3edf7','#fed976','#fd993e','#d74524','#831535'])
- if(c===6)content=read+range('Summer',2001,2026,summer)+'<div class="row">'+[2019,2020,2022,2025,2026].map(y=>'<button data-year="'+y+'">'+y+'</button>').join('')+'</div>'+'<div class="row"><small>2001</small><small>Summer NDVI</small><small>2026</small></div><div style="background:linear-gradient(to right,#ffffcc 20%,#c2e699 20% 40%,#78c679 40% 60%,#31a354 60% 80%,#006837 80%);height:8px;margin-top:16px"></div><div class="row note"><span>Low</span>0.4<span>0.6</span>0.75<span>0.85</span>High</div><p class="note">Greenness is one signal. The final chapter tests whether the moisture-sensitive index followed.</p>'
+ if(c===5)content=keys(severityNames,severityPalette)+'<p class="note">Scorch measures heat damage to foliage. Consumption measures foliage lost to burning. These categories cannot establish whether a tree died.</p>'
+ if(c===6)content=read+range('Summer',2001,2026,summer)+'<div class="row">'+[2019,2020,2022,2025,2026].map(y=>'<button data-year="'+y+'">'+y+'</button>').join('')+'</div>'+'<div class="row"><small>2001</small><small>Summer NDVI</small><small>2026</small></div><div style="background:linear-gradient(to right,#ffffcc 20%,#c2e699 20% 40%,#78c679 40% 60%,#31a354 60% 80%,#006837 80%);height:8px;margin-top:16px"></div><div class="row note"><span>Low</span>0.4<span>0.6</span>0.75<span>0.85</span>High</div><p class="note">The regional drop stands out against 19 earlier summers. What did botanists find among the new leaves?</p>'
  if(c===7)content='<div class="note">Across 3,142,251 shared pixels, mean NDVI was 0.0048 below 2019 and NDMI was 0.0216 lower. The map shows where those averages conceal opposite changes.</div>'+read+range('Minimum change in thousandths',0,50,Math.round(t*1000))+'<p class="note">Tap a class to isolate it, then tap again to reset. Select a coloured cell to inspect it. The 1,308 cells each have ≥50 ha observed. Dark areas fall outside the sample.</p><div id="detail"></div>'
  if(c===8)content='<select id="when" aria-label="Burn date display" style="width:100%"><option>1 km overview · majority period</option><option>Source grid · burn date</option><option>Source grid · uncertainty</option></select><div id="burnkey"></div><p class="note" id="explain"></p>'
  panel.innerHTML=content
@@ -402,11 +419,14 @@ function view(c){
  $('#cartokey').innerHTML='<span>'+(grouped?'1 km squares · majority':showError?'MODIS · date uncertainty':'MODIS · nominal 500 m')+'</span><span>┄ Study limit · Sentinel-2 backdrop, 21 Nov 2019</span>'}
  legend();$('#when').onchange=e=>{grouped=e.target.selectedIndex===0;showError=e.target.selectedIndex===2;legend();paint()}
  }
- if(c===3)document.querySelectorAll('.satrow button').forEach(b=>b.onclick=()=>{stop();sensor=b.dataset.s;instant='';D.events=D.platforms[sensor];$('#times').dataset.s='';refresh()})
+ if(c===3)document.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{stop();sensor=b.dataset.s;instant='';D.events=D.platforms[sensor];$('#times').dataset.s='';refresh()})
  let input=$('#panel input')
  if(input)input.oninput=()=>{stop();let v=+input.value;if(c===0)year=v;if(c===2)hour=v;if(c===3){day=v;instant='';$('#times').value=''}if(c===4)split=v;if(c===6)summer=v;if(c===7)t=v/1000;refresh()}
- if(c===2){$('#early').onclick=()=>{input.value=52;input.oninput()};$('#late').onclick=()=>{input.value=55;input.oninput()}}
+ if(c===2){$('#early').onclick=()=>{input.value=52;input.oninput()};$('#late').onclick=()=>{input.value=55;input.oninput()};$('#impactHour').onclick=()=>{input.value=56;input.oninput()}}
  if(c===3){
+ document.querySelectorAll('[data-pass]').forEach((b,j)=>b.onclick=()=>{
+ stop();[day,sensor,instant]=passSteps[j];input.value=day;D.events=D.platforms[sensor];$('#times').dataset.s='';$('#prior').checked=false;$('#tilt').value=0;refresh()
+ })
  $('#prior').onchange=refresh;$('#gap').insertAdjacentHTML('afterend','<button id="jan">1 Jan</button>');$('#jan').onclick=()=>{input.value=3;input.oninput()}
  $('#gap').onclick=()=>{input.value=2;input.oninput()}
  $('#times').onchange=e=>{stop();instant=e.target.value;refresh()}
@@ -427,6 +447,10 @@ function probe(e){
  if(!(p>=0)){tip.hidden=true;return}
  let cell=T.cells[id(p)-1]
  tip.hidden=false;tip.textContent='Elevation ≈ '+Math.round(height(p))+' m'+(chapter===7&&cell?'　 /　 '+cell[0]:'')
+ if(chapter===5){
+ let r=images[11],v=p*4,index=severityPalette.findIndex(hex=>parseInt(hex.slice(1),16)===r[v]*65536+r[v+1]*256+r[v+2])
+ tip.textContent=index<0?'No severity estimate':severityNames[index]
+ }
  let gid=block(p%W,Math.floor(p/W))
  if(chapter===6){let n=HIST.mod[summer][4][gid];tip.textContent=n==null?'Insufficient observations':summer+' · median NDVI '+fmt(n/10000)}
  if(chapter===8&&grouped){let g=HIST.burn[gid];tip.textContent=!g||!g[0]?'Fewer than 3 eligible centres':['','December','1–5 January','6–15 January','16–31 January','February','No date','Mixed'][g[0]]+' · largest group '+g[2]+' / '+g[1]}
@@ -440,7 +464,7 @@ function mapkey(c){
  let sw=(color,name)=>'<span><i class="key" style="background:'+color+'"></i>'+name+'</span>'
  let point='<span><i class="key" style="border-radius:50%;background:#ffae49"></i>One VIIRS detection</span>'
  let elevation='<span>Elevation (m) · shaded</span><span>0　<i style="display:inline-block;width:94px;height:9px;background:linear-gradient(to right,#164151,#29575e,#3b7573,#73948c,#dfdcb7)"></i>　534</span>'
- return [elevation,point+' · 29 Dec 2019','<span style="color:#ffae49">➜　Downwind · arrow length scales with speed</span>',point+'<span><span style="color:#7ed6ff">○</span> Previous day when enabled</span>',sw('#253540','No observation or masked')+'<span>Sentinel-2 L2A</span>',sw('#253540','Outside severity layer')+'<span>Victoria · 2019–20</span>',sw('#52616a','Fewer than 5 good centres')+'<span>1 km median NDVI</span>',sw('#253540','Excluded from sample')+'<span>1 km cells · 2025 minus 2019</span>'][c]
+ return [elevation,point+' · 29 Dec 2019','<span style="color:#ffae49">➜　Downwind · arrow length scales with speed</span>',point+'<span>◯ 5 km in plan view</span><span><span style="color:#7ed6ff">○</span> Previous day when enabled</span>',sw('#253540','No observation or masked')+'<span>Sentinel-2 L2A</span>',sw('#253540','Outside severity layer')+'<span>Victoria · 2019–20</span>',sw('#52616a','Fewer than 5 good centres')+'<span>1 km median NDVI</span>',sw('#253540','Excluded from sample')+'<span>1 km cells · 2025 minus 2019</span>'][c]
 }
 let zoom=1,cx=50,cy=50,layer=0,version=0
 const originals=[],cache=new Map()
@@ -473,7 +497,7 @@ async function loadLayer(){
  if(sel)$('#legend').innerHTML+=line('Valid study area · left / right',dates.map(j=>D.valid[sel-1][j].toFixed(2)+'%').join(' / '))
  refresh()
 }
-$('#bibliography').innerHTML='<p>Graphic design follows <a href="https://catalogue.bnf.fr/ark:/12148/cb43630956n" target="_blank" rel="noopener">Jacques Bertin, Sémiologie graphique</a> and the <a href="https://colorbrewer2.org/learnmore/schemes.html" target="_blank" rel="noopener">ColorBrewer guide</a>. Lightness orders severity and NDVI classes. Hue distinguishes combinations of change. Only the terrain view exaggerates height. Analytical maps open vertically.</p><p>Terrain from Vicmap Elevation, supplied as a 20 m project raster. The display averages the grid to about 39 m, quantises elevation in 2.2 m steps and uses orthographic projection. Vertical exaggeration is adjustable. Height is exaggerated only in tilted views. Choose 1× to restore the vertical scale. The shaded terrain is a visual aid. It is not a fire model. The town symbol is a locator. The Australia inset uses <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/" target="_blank" rel="noopener">Natural Earth 1:110m</a>. Switch to Satellite to see the unmasked context scene, then return to the analysis.</p>'+sources.map((s,i)=>link(i)).join('<br>')+'<p>Download the evidence used in the charts</p><div class="row"><button id="csv">Climate & NDVI</button><button id="wind">Hourly weather</button><button id="cells">Cell changes</button><button id="fires">Fire timeline</button><button id="burncsv">Burn dates</button><button id="downloadGrid">1 km burn grid</button><button id="pairs">Matched pixels</button><button id="mix">Vegetation mix</button><button id="endpoints">Two-date test</button><button id="fstats">Fire & terrain</button><button id="residual">Six years</button><button id="within">Local contrasts</button><button id="firegrid">Fire grids</button><button id="windows">Prior weather</button><button id="station">Station rain</button><button id="contrast">Coast vs region</button><button id="fieldcsv">Survey sectors</button><button id="greencsv">1 km NDVI grid</button></div>'
+$('#bibliography').innerHTML='<p>Graphic design follows <a href="https://catalogue.bnf.fr/ark:/12148/cb43630956n" target="_blank" rel="noopener">Jacques Bertin, Sémiologie graphique</a> and the <a href="https://colorbrewer2.org/learnmore/schemes.html" target="_blank" rel="noopener">ColorBrewer guide</a>. Lightness orders severity and NDVI classes. Hue distinguishes combinations of change. Only the terrain view exaggerates height. Analytical maps open vertically.</p><p>Terrain from Vicmap Elevation, supplied as a 20 m project raster. The display averages the grid to about 39 m, quantises elevation in 2.2 m steps and uses orthographic projection. Vertical exaggeration is adjustable. Height is exaggerated only in tilted views. Choose 1× to restore the vertical scale. The shaded terrain is a visual aid. It is not a fire model. The town symbol is a locator. The Australia inset uses <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/" target="_blank" rel="noopener">Natural Earth 1:110m</a>. Switch to Satellite to see the unmasked context scene, then return to the analysis.</p>'+sources.map((s,i)=>link(i)).join('<br>')+'<p>Download the evidence used in the charts</p><div class="row"><button id="csv">Climate & NDVI</button><button id="wind">Hourly weather</button><button id="cells">Cell changes</button><button id="passes">Overpass distances</button><button id="fires">Fire timeline</button><button id="burncsv">Burn dates</button><button id="downloadGrid">1 km burn grid</button><button id="pairs">Matched pixels</button><button id="mix">Vegetation mix</button><button id="endpoints">Two-date test</button><button id="fstats">Fire & terrain</button><button id="residual">Six years</button><button id="within">Local contrasts</button><button id="firegrid">Fire grids</button><button id="windows">Prior weather</button><button id="station">Station rain</button><button id="contrast">Coast vs region</button><button id="fieldcsv">Survey sectors</button><button id="greencsv">1 km NDVI grid</button></div>'
 $('#csv').onclick=()=>download('history',[['year','precip_mm','mean_daily_max_C','median_NDVI','good_pixels','median_including_marginal','valid_including_marginal','fixed_median','fixed_centres'],...Array.from({length:46},(_,i)=>[1981+i,...(HIST.era[1981+i]||['','']),...(HIST.mod[1981+i]?.slice(0,4)||['','','','']),HIST.mod[1981+i]?.[5]??'',HIST.mod[1981+i]?HIST.support:''])])
 $('#wind').onclick=()=>download('weather',[['AEDT','temperature_C','RH_pct','wind_kmh','wind_from_deg'],...D.hours])
 $('#cells').onclick=()=>download('cells',[['id','delta_NDVI','delta_NDMI','observed_ha','mapped_burned_pct'],...T.cells])
@@ -498,11 +522,12 @@ $('#greencsv').onclick=()=>{
 }
 $('#downloadGrid').onclick=()=>download('grid_burn',HIST.gridCsv)
 $('#burncsv').onclick=()=>download('burn_dates',[['category','native_centres'],...D.freq.map((n,j)=>[['excluded','2019-12','2020-01-01 to 05','2020-01-06 to 15','2020-01-16 to 31','2020-02','no_burn_date'][j],n])])
+$('#passes').onclick=()=>download('passes',[['date_AEDT','time_AEDT','platform','centres','minimum_km','within5','within10'],...D.passes])
 $('#fires').onclick=()=>download('fires',[['date_AEDT',...Object.keys(D.platforms)],...days.map(s=>[s,...Object.values(D.platforms).map(v=>v[s]?.length||0)])])
 $('#compareBg').onclick=()=>{stop();plain=!plain;$('#tip').hidden=true;$('#compareBg').setAttribute('aria-pressed',plain);$('#compareBg').textContent=plain?'Return to map':'Satellite';paint()}
 $('#methods').onclick=()=>{let m=$('#method');m.open=!m.open;if(m.open)m.scrollIntoView({block:'center'})}
  $('#sources').onclick=e=>{e.preventDefault();$('#data').open=true;$('#data').scrollIntoView()}
-function go(c){history.replaceState(null,'','#'+hashes[c]);view(c);window.scrollTo(0,0)}
+function go(c){if(location.hash!=='#'+hashes[c])history.pushState(null,'','#'+hashes[c]);view(c);window.scrollTo(0,0)}
 $('nav').innerHTML=route.map(j=>chapters[j]).map(([name],i)=>'<button disabled><b>'+String(i+1).padStart(2,'0')+'</b>'+name+'</button>').join('')
 $('#back').disabled=$('#next').disabled=true;$('#title').textContent='Loading terrain…'
 Promise.all([T.grid,T.photos[0],...D.photos,D.severity,D.burn].map(pixels)).then(async ([g,...ims])=>{await background.decode();await Promise.all(masks.map(i=>i.decode()));
@@ -511,7 +536,10 @@ Promise.all([T.grid,T.photos[0],...D.photos,D.severity,D.burn].map(pixels)).then
  $('#next').disabled=false;$('#next').onclick=()=>go(extras.includes(chapter)?14:route[(route.indexOf(chapter)+1)%12]);$('#back').onclick=()=>go(extras.includes(chapter)?14:route[route.indexOf(chapter)-1])
  $('#tilt').oninput=$('#ex').onchange=refresh;$('#flat').onclick=()=>{$('#tilt').value=+$('#tilt').value?0:50;refresh()}
  document.querySelectorAll('#appendices button').forEach((b,j)=>{b.disabled=false;b.onclick=()=>go(extras[j])})
- view(Math.max(0,hashes.indexOf(location.hash.slice(1))))
+ const restore=()=>view(Math.max(0,hashes.indexOf(location.hash.slice(1))))
+ window.addEventListener('popstate',restore)
+ restore()
 })
+
 
 

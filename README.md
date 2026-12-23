@@ -1,17 +1,15 @@
-# Mallacoota après le feu
+# Mallacoota after the Fire
 
-Carte interactive du secteur de Mallacoota (Victoria, Australie) consacrée au suivi de la végétation après les incendies de 2019–2020.
+[Open the interactive atlas](https://caprisuneny.github.io/mallacoota/) · [Scientific article, 26 pages](https://caprisuneny.github.io/mallacoota/study/Mallacoota.pdf)
 
-GALY Celyan · Master 1 Géomatique et Modélisation Spatiale · Aix-Marseille Université.
+Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
-L’atlas compare dix acquisitions Sentinel-2 en couleurs naturelles, en NDVI et en NDMI. Il présente aussi les écarts et les trajectoires sur le support commun 2019–2025, la couverture partielle de janvier 2026, la chronologie des détections thermiques et le catalogue QGIS. Le bouton de partage sur la carte restitue la vue, les dates, l’indice et la maille.
+Nine linked chapters follow the Black Summer fires in East Gippsland, from the dry conditions of 2019 and the ignition at Banana Track to satellite evidence of vegetation change. The maps compare active-fire observations with estimated burn dates and their uncertainty. The local MODIS series spans 2001–2026. The regional ERA5 series covers 1981–2025.
 
-## Documentation
+Each map has a method note. Open **Sources & data** to download five CSV tables. See [the data guide](study/README.txt) for definitions, filters, coverage and reproducible checks. The report includes the summer baseline, spatial validation and sensitivity to the thresholds used for local comparisons.
 
-- [Données et comparabilité](docs/donnees-et-comparaisons.md) — inventaire des jeux, dates, supports et formules.
-- [Reproduire l’export des indices](scripts/README.md) avec GDAL et NumPy.
-- [Reproduire les cartes d’écart](scripts/ecarts.md) et contrôler leurs palettes.
+## Files
 
-Contains modified Copernicus Sentinel data (2019–2026). [Notice d’utilisation des données Sentinel](https://ewds.climate.copernicus.eu/licences/ec-sentinel).
+The published page uses index.html, study/ and imagery from assets/. Serve the repository over HTTP. The standalone reading edition embeds the map data for offline use. The earlier atlas files and French technical notes in docs/ and scripts/ document the original Sentinel-2 project.
 
-Pour ouvrir la carte localement, garder `index.html` et le dossier `assets` au même emplacement.
+Contains modified Copernicus Sentinel data (2019–2026). NASA FIRMS and ORNL DAAC, ERA5 via Open-Meteo, State of Victoria and Natural Earth. Chakra Petch is distributed under the [SIL Open Font License](study/OFL.txt).

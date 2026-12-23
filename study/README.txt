@@ -1,7 +1,7 @@
 MALLACOOTA AFTER THE FIRE
 Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
-Open index.html in a current desktop browser. Follow Next through ten chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
+Open index.html in a current desktop browser. Follow Next through eleven chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
 The abstract and study map come first (pp. 2–3), followed by the fire sequence (pp. 4–9). The analytical core tests Sentinel-2 change, the longer regional MODIS record and uncertainty. References appear on pp. 25–26 and on the relevant plates.
 
 CONTEXT AND PROJECTION
@@ -50,3 +50,27 @@ https://www.swifft.net.au/cb_pages/team_east_gippslands_range_restricted_flora.p
 In EPSG:32755 select 20 m centres on the chapter 9 common mask within radius_m of the segment from Shipwreck Creek campground (738103,5830167) to Bastion Point (744135,5837992) for Coast or the first endpoint for Creek. The segment crosses water and is independent of the survey route. Both samples include unburned land. Creek is nested in Coast for each radius. Retain finite values in both indices for all seven dates. For 2023 fill gaps on 9 January with 14 January. Compute unweighted pixel means and round to five decimals. Area equals pixels × 0.04 ha. No minimum cell threshold applies. Repeat for 1 and 2 km. There are 28 rows.
 https://www.bushtrackerownersgroup.asn.au/places/78487/vic%2Bshipwreck-creek-campground
 https://mapcarta.com/16757010
+
+Chapter 11 · Weather before the images
+
+windows.csv · ERA5 rainfall totals (mm) and mean daily maximum temperature (°C) in the preceding 30, 90, 180 and 365 local days. Exclude the image day. For 2023 use the first scene date before filling gaps. Normals average the same windows ending before the same calendar date in 1991–2020. The weather grid represents regional conditions. https://open-meteo.com/en/docs/historical-weather-api
+
+contrast.csv · Compare all common Sentinel-2 pixels in the 1 km Coast sector with the remainder of the original study area and with the nested Creek sector. Differences use unrounded inputs. A negative change of any size counts towards pct_lower. Neither the 80 m display mask nor its class breaks affect these means. The display starts at 732000 E, 5841000 N in UTM 55S. Use 4 × 4 pixel blocks with at least eight shared observations, and assign exact breaks to the higher class.
+
+A separate check intersects the 16,174 coastal pixels with valid 28 January 2026 pixels (14,551 for each index). NDVI 2022/25/26 = 0.77718/0.72293/0.70257 and NDMI = 0.35852/0.28349/0.32772. For the unrounded 2025 NDMI see the image data. This subset has different coverage from chapter 10. The 10 January 2026 visit was qualitative. No matched 2025 soil moisture or vegetation census is available here.
+https://anpsa.org.au/wp-content/uploads/banksiaSG33.pdf#page=12
+Regional ecological context only (Greater Blue Mountains) https://doi.org/10.1111/gcb.71057
+
+station.csv · Bureau of Meteorology monthly climate summaries, Mallacoota row, rainfall in mm. Sum six calendar months from August through January. These are separate from the preceding 180-day windows.
+https://www.bom.gov.au/climate/current/month/vic/archive/202108.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202109.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202110.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202111.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202112.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202201.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202408.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202409.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202410.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202411.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202412.summary.shtml
+https://www.bom.gov.au/climate/current/month/vic/archive/202501.summary.shtml

@@ -25,7 +25,7 @@ function inset(){
  ctx.restore()
 }
 function paint(){
- if(chapter===9)return fieldMap()
+ if(chapter>=9)return fieldMap()
  if(plain){ctx.drawImage(background,0,0);inset();return}
  let a=+$('#tilt').value*Math.PI/180,scale=55560/W/50,sy=scale*Math.cos(a),sz=scale*Math.sin(a)*$('#ex').value/38.58,
  X=x=>Math.round(68.4+x*scale),Y=(y,p)=>Math.round(527+(y-605.5)*sy-height(p)*sz),
@@ -130,22 +130,28 @@ sources.push(['East Gippsland’s Range Restricted Flora · survey findings on S
 chapters.push(['Fieldwork','Botanical surveys  /  2021–22','What grew back?','A green pixel can hide two different stories. Botanists found new seedlings on the coast and surviving stems putting out fresh leaves at Shipwreck Creek.',
 'These are landscape comparisons. We drew a straight segment from Shipwreck Creek campground (738103 E, 5830167 N) to Bastion Point (744135 E, 5837992 N), or used the campground alone. Select pixels within 1 or 2 km of that geometry. The segment cuts across water, narrowing the land sample. It does not trace the survey route. The sectors overlap. Turquoise shows the 20 m centres usable for both indices across all seven summers in chapter 9, including unburned land. Each pixel has equal weight. The 13 February 2022 image falls inside the local coastal survey and four months after the Banksia count. The surveys targeted species. Without matched plots and cover measurements, we cannot estimate map accuracy, infer species abundance from NDVI or attribute the 2025 dip to a cause.',[surveySource,surveySource+1,surveySource+2,5]])
 let fieldMode=0
-const masks=D.field.masks.map(src=>{let i=new Image();i.src=src;return i})
+const masks=D.field.masks.concat(D.climate.layers).map(src=>{let i=new Image();i.src=src;return i})
 function fieldMap(){
  const g=ctx
  g.save()
  g.drawImage(background,560,560,384,254.4,0,0,1600,1060)
  if(!plain){
  g.imageSmoothingEnabled=false
- g.drawImage(masks[fieldMode],0,0,1600,1060)
+ g.drawImage(masks[chapter===10?4+dropKey:fieldMode],0,0,1600,1060)
  const label=(x,y,s,size=38)=>{
  g.font='bold '+size+'px Arial';g.textAlign='left';g.fillStyle='#061820ed';g.fillRect(x-14,y-size-8,g.measureText(s).width+28,size+24);g.fillStyle='white';g.fillText(s,x,y)}
+ if(chapter===10){
+ g.save();g.translate(6103/12,10833/12);g.rotate(Math.atan2(-7825,6032))
+ g.beginPath();g.roundRect(-1000/12,-1000/12,(Math.hypot(6032,7825)+2000)/12,2000/12,1000/12)
+ g.strokeStyle='#101822';g.lineWidth=7;g.stroke();g.setLineDash([15,12]);g.lineWidth=4;g.strokeStyle='white';g.stroke();g.restore()
+ }
  D.field.points.forEach(([e,n],i)=>{
  let x=(e-732000)/12,y=(5841000-n)/12
  g.beginPath();g.arc(x,y,10,0,7);g.strokeStyle='#122227';g.lineWidth=7;g.stroke();g.fillStyle='white';g.fill()
- label(x+28,y+14,i?'Bastion Point':'Shipwreck Creek camp')})
+ label(x+28,y+14,chapter===10&&!i?'Camp':i?'Bastion Point':'Shipwreck Creek camp')})
+ if(chapter===10)dipLegend(label);else{
  label(48,75,'Mallacoota coast   /   '+(fieldMode%2+1)+' km',42)
- label(48,147,'Turquoise   ·   shared pixels',34)
+ label(48,147,'Turquoise   ·   shared pixels',34)}
  label(48,979,'2 km');g.fillRect(36,1008,2000/12,8)
  label(1460,82,'↑ N')
  }
@@ -153,13 +159,40 @@ function fieldMap(){
 }
 function fieldPanel(){
  let creek=fieldMode>=2,rows=D.field.rows.slice(7*fieldMode,7*fieldMode+7)
- panel.innerHTML='<div class="row"><select aria-label="Survey sector" id="sector"><option>Coast</option><option>Shipwreck Creek</option></select><select id="radius" aria-label="Buffer radius"><option>1 km</option><option>2 km</option></select></div><p>'+(creek?'<i>Banksia croajingolensis</i> · Oct 2021<br>158 stems counted. The plants resprouted. Surveyors saw no new seedlings.':'<i>Spyridium cinereum</i> · Jan–Apr 2022<br>Up to 10 plants per m² in dense patches. Plants apparently grew from seed and produced seed by March.')+' '+link(surveySource)+'</p><table style="width:100%;text-align:right;font-variant-numeric:tabular-nums"><tr><th>Summer</th><th>NDVI</th><th>NDMI</th></tr>'+rows.map(r=>'<tr'+(r[2].startsWith('2022')?' style="color:#67efda;font-weight:bold"':'')+'><td>'+r[2].slice(0,4)+'</td><td>'+r[5].toFixed(3)+'</td><td>'+r[6].toFixed(3)+'</td></tr>').join('')+'</table><p class="note">'+num(rows[0][3])+' pixels · '+rows[0][4]+' ha. Both means fell below 2019 levels in 2025. The surveys document regrowth locally. They cannot identify what grew in each pixel.</p>'
+ panel.innerHTML='<div class="row"><select aria-label="Survey sector" id="sector"><option>Coast</option><option>Shipwreck Creek</option></select><select id="radius" aria-label="Buffer radius"><option>1 km</option><option>2 km</option></select></div><p>'+(creek?'<i>Banksia croajingolensis</i> · Oct 2021<br>158 stems counted. The plants resprouted. Surveyors saw no new seedlings.':'<i>Spyridium cinereum</i> · Jan–Apr 2022<br>Up to 10 plants per m² in dense patches. Plants apparently grew from seed and produced seed by March.')+' '+link(surveySource)+'</p><table style="width:100%;text-align:right;font-variant-numeric:tabular-nums"><tr><th>Summer</th><th>NDVI</th><th>NDMI</th></tr>'+rows.map(r=>'<tr'+(r[2].startsWith('2022')?' style="color:#67efda;font-weight:bold"':'')+'><td>'+r[2].slice(0,4)+'</td><td>'+r[5].toFixed(3)+'</td><td>'+r[6].toFixed(3)+'</td></tr>').join('')+'</table><p class="note">'+num(rows[0][3])+' pixels · '+rows[0][4]+' ha. Next, test whether weather can explain the decline. The surveys document regrowth locally. They cannot identify what grew in each pixel.</p>'
  let a=$('#sector'),b=$('#radius')
  a.selectedIndex=+creek;b.selectedIndex=fieldMode%2
  a.onchange=b.onchange=()=>{fieldMode=2*a.selectedIndex+b.selectedIndex;plain=false;$('#compareBg').textContent='Satellite';$('#compareBg').setAttribute('aria-pressed',false);fieldPanel();paint()}
 }
 
-const route=[0,1,2,3,8,4,5,6,7,9]
+const climate=D.climate,climRef=sources.length
+sources.push(['Collins · Banksia Study Group, issue 33 (2026), field visit','https://anpsa.org.au/wp-content/uploads/banksiaSG33.pdf#page=12'],['Fire–Moisture Interactions · Greater Blue Mountains study','https://doi.org/10.1111/gcb.71057'])
+for(const [ym] of climate.bom)sources.push(['BoM · Mallacoota, '+ym.slice(0,4)+'–'+ym.slice(4),'https://www.bom.gov.au/climate/current/month/vic/archive/'+ym+'.summary.shtml'])
+chapters.push(['Rainfall','2022–26  /  Testing an explanation','Why did both indices fall?','The coastal decline began in 2023. A wet 2022 and a warmer, less rainy lead-up to February 2025 help explain the contrast. Rainfall alone leaves part of the story open.',
+'The dashed outline shows the 1 km buffer around the segment in chapter 10. Each map square averages 2025 minus 2022 across at least 8 of 16 shared 20 m pixels. Breaks at ±0.02 and ±0.08 aid reading. Statistics use every shared pixel, including unburned land. The rest of the study area is a comparison, not a matched control. Scenes are eleven calendar days apart within February. Vegetation mix, seasonal timing and atmospheric effects may also matter.</p><p>ERA5 at 37.50° S, 149.75° E. Sum precipitation and average daily maximum air temperatures over complete local days ending the day before each scene. Compare with identical windows in 1991–2020. In 2023 use 9 January before gap filling on 14 January. The station totals use six full calendar months, August through January. They differ in time and location from ERA5. The 2026 field visit was qualitative. We lack paired 2025 plot cover and soil moisture measurements.',[1,5,surveySource,...Array.from({length:14},(_,i)=>climRef+i)]])
+let dropKey=0,daysBefore=180
+const dipColours=['#8c3c08','#f0a956','#f5f5ec','#6dbec3','#005d71']
+function dipLegend(label){
+ label(48,75,['NDVI','NDMI'][dropKey]+'   /   Feb 2025 minus Feb 2022',38)
+ label(48,143,'Dashed line   ·   1 km buffer',33)
+ const g=ctx
+ g.fillStyle='#061820ed';g.fillRect(780,775,800,255)
+ dipColours.forEach((c,j)=>{g.fillStyle=c;g.fillRect(820+143*j,875,143,45)})
+ g.fillStyle='white';g.font='bold 34px Arial';g.fillText('Decrease',820,845);g.fillText('Increase',1395,845)
+ g.textAlign='center';['−0.08','−0.02','+0.02','+0.08'].forEach((s,j)=>g.fillText(s,963+j*143,972))
+}
+function dipPanel(){
+ let [coast,rest]=climate.stats.slice(dropKey*3),[a,b]=climate.windows.filter(r=>r[1]===daysBefore&&['2022','2025'].includes(r[0].slice(0,4)))
+ const row=(name,a,b)=>'<tr><td style="text-align:left">'+name+'</td><td>'+a+'</td><td>'+b+'</td></tr>'
+ panel.innerHTML='<div class="row"><select aria-label="Index change" id="dipIndex"><option>NDVI</option><option>NDMI</option></select><select id="priorDays" aria-label="Days before image">'+[30,90,180,365].map(d=>'<option value="'+d+'">Prior '+d+' days</option>').join('')+'</select></div>'+line('Coast · mean change',coast[10].toFixed(3))+line('Rest of study area',rest[10].toFixed(3))+
+ '<p class="note">'+coast[11]+'% of coastal pixels declined. The average drop was about three times larger here than elsewhere.</p><table style="width:100%;text-align:right;font-variant-numeric:tabular-nums">'+row('ERA5 · '+daysBefore+' days','13 Feb 22','2 Feb 25')+row('Rain (mm)',a[2].toFixed(1),b[2].toFixed(1))+row('1991–2020 mean',a[4].toFixed(1),b[4].toFixed(1))+row('Mean high (°C)',a[3].toFixed(1),b[3].toFixed(1))+'</table><p class="note">'+(daysBefore===30?'The last month was wetter in 2025. Try 180 days to see the reversal.':daysBefore===90?'Rain in 2025 was close to the seasonal average.':'Less rain over several months may have limited water available to plants. Try 30 days for a counterexample.')+'</p>'+
+ '<details open><summary>Weather station · Mallacoota</summary><p>August–January rainfall fell from 712.0 to 313.6 mm. January alone was wetter in 2025 (96.8 vs 83.4 mm). Even after a wet lead-up in 2024, both indices stayed below 2022.</p></details>'+
+ '<details><summary>Field evidence · January 2026</summary><p>Collins saw fresh Banksia leaves and buds at Shipwreck Creek on 10 January. On 28 January, NDMI rose from 0.283 to 0.328 relative to 2025, while NDVI fell from 0.723 to 0.703 on 14,551 comparable coastal pixels. This partial sample cannot establish mortality or full recovery. '+link(climRef)+'</p></details>'
+ let k=$('#dipIndex'),w=$('#priorDays');k.selectedIndex=dropKey;w.value=daysBefore
+ k.onchange=w.onchange=()=>{dropKey=k.selectedIndex;daysBefore=+w.value;if(plain)$('#compareBg').click();dipPanel();paint()}
+}
+
+const route=[0,1,2,3,8,4,5,6,7,9,10]
 const link=i=>'<a target="_blank" rel="noopener" href="'+sources[i][1]+'">'+sources[i][0]+' ↗</a>'
 const panel=$('#panel'),num=n=>n.toLocaleString('en-AU'),nice=s=>new Date(s+'T00:00Z').toLocaleDateString('en-AU',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})
 function range(name,a,b,v){return '<input aria-label="'+name+'" type="range" min="'+a+'" max="'+b+'" value="'+v+'">'}
@@ -217,15 +250,15 @@ let focusClass=-1
 function view(c){
  focusClass=-1
  plain=false;$('#compareBg').setAttribute('aria-pressed',false);$('#compareBg').textContent='Satellite'
- stop();resetZoom();chapter=c;mode=[5,0,5,0,1,4,3,2,6,5][c];sensor=c===3?'NOAA-20':'Suomi NPP';D.events=D.platforms[sensor];showError=false;let step=route.indexOf(c);instant='';if(c===1)day=0;if(c===3)day=2;grouped=true
- $('#tilt').value=[0,0,0,0,0,0,0,0,0,0][c]
- let fixed=[2,4,5,6,7,8,9].includes(c);cv.style.touchAction=c===4?'pan-y':'auto'
+ stop();resetZoom();chapter=c;mode=[5,0,5,0,1,4,3,2,6,5,5][c];sensor=c===3?'NOAA-20':'Suomi NPP';D.events=D.platforms[sensor];showError=false;let step=route.indexOf(c);instant='';if(c===1)day=0;if(c===3)day=2;grouped=true
+ $('#tilt').value=[0,0,0,0,0,0,0,0,0,0,0][c]
+ let fixed=[2,4,5,6,7,8,9,10].includes(c);cv.style.touchAction=c===4?'pan-y':'auto'
  for(let el of [$('#tilt').parentElement,$('#ex').parentElement,$('#flat')])el.hidden=fixed
- $('#cartokey').innerHTML=c===9?'Shared pixels · 2019–25 | Sentinel-2 backdrop · 21 Nov 2019':(c===8?'MODIS · 500 m':mapkey(c))+'<span>┄ Study limit · Sentinel-2 backdrop, 21 Nov 2019</span>';$('#tip').hidden=true;$('#method').open=false
+ $('#cartokey').innerHTML=c===10?'80 m means · Satellite backdrop where coverage is insufficient · 21 Nov 2019':c===9?'Shared pixels · 2019–25 | Sentinel-2 backdrop · 21 Nov 2019':(c===8?'MODIS · 500 m':mapkey(c))+'<span>┄ Study limit · Sentinel-2 backdrop, 21 Nov 2019</span>';$('#tip').hidden=true;$('#method').open=false
  let [name,tag,title,lead,method,refs]=chapters[c]
- $('#tag').textContent=String(step+1).padStart(2,'0')+' / 10　'+tag;$('#title').textContent=title;$('#lead').textContent=lead
- $('#notes').innerHTML='<p>'+method+'</p><p>The surrounding image is a muted Sentinel-2 true-colour scene from 21 November 2019 (T55HGU). It provides context only. '+(c===9?'White dots mark public landmarks.':'The dashed line encloses the 1,455 km² study area.')+' All maps use WGS 84 / UTM zone 55S. North is up. The horizontal scale applies east to west. See the source panel for terrain processing.</p>'+refs.map(link).join('<br>')
- $('#bar').style.width=(step+1)*100/10+'%';$('#next').textContent=step<9?'Next · '+chapters[route[step+1]][0]+' →':'Return to start ↺';$('#back').disabled=!c
+ $('#tag').textContent=String(step+1).padStart(2,'0')+' / 11　'+tag;$('#title').textContent=title;$('#lead').textContent=lead
+ $('#notes').innerHTML='<p>'+method+'</p><p>The surrounding image is a muted Sentinel-2 true-colour scene from 21 November 2019 (T55HGU). It provides context only. '+(c>=9?'White dots mark public landmarks.':'The dashed line encloses the 1,455 km² study area.')+' All maps use WGS 84 / UTM zone 55S. North is up. The horizontal scale applies east to west. See the source panel for terrain processing.</p>'+refs.map(link).join('<br>')
+ $('#bar').style.width=(step+1)*100/11+'%';$('#next').textContent=step<10?'Next · '+chapters[route[step+1]][0]+' →':'Return to start ↺';$('#back').disabled=!c
  document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-current',j===step))
  let content='',read='<div id="readout"></div>'
  if(c===0)content=read+range('Year',1981,2025,year)+'<div class="row"><small>1981</small><small>Annual precipitation</small><small>2025</small></div>'
@@ -241,6 +274,7 @@ function view(c){
  if(c===7)content='<div class="note">Across 3,142,251 shared pixels, mean NDVI was 0.0048 below 2019 and NDMI was 0.0216 lower. The map shows where those averages conceal opposite changes.</div>'+read+range('Minimum change in thousandths',0,50,Math.round(t*1000))+'<p class="note">Tap a class to isolate it, then tap again to reset. Select a coloured cell to inspect it. The 1,308 cells each have ≥50 ha observed. Dark areas fall outside the sample.</p><div id="detail"></div>'
  if(c===8)content='<select id="when" aria-label="Burn date display" style="width:100%"><option>1 km overview · majority period</option><option>Source grid · burn date</option><option>Source grid · uncertainty</option></select><div id="burnkey"></div><p class="note" id="explain"></p>'
  panel.innerHTML=content
+ if(c===10){dropKey=0;daysBefore=180;dipPanel()}
  if(c===9){fieldMode=0;fieldPanel()}
  if(c===6)document.querySelectorAll('[data-year]').forEach(b=>b.onclick=()=>{let el=$('#panel input');el.value=b.dataset.year;el.oninput()})
  if(c===8){
@@ -269,7 +303,7 @@ function view(c){
  refresh()
 }
 function probe(e){
- if(plain||chapter===9)return
+ if(plain||chapter>=9)return
  let r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*1600/r.width,y=(e.clientY-r.top)*1060/r.height,p=lookup[Math.floor(y)*1600+Math.floor(x)],tip=$('#tip')
  if(e.type==='click'&&chapter!==4){cx=x/16;cy=y/10.6}
  if(zoom===1&&chapter===4&&(e.buttons||e.type==='click')){let a=+$('#tilt').value*Math.PI/180,scale=Math.min(1,930/(H*Math.cos(a)+220*Math.sin(a)));let i=$('#panel input');i.value=(x-68.4)/.7716666667/14.4;i.oninput();return}
@@ -322,10 +356,13 @@ async function loadLayer(){
  if(sel)$('#legend').innerHTML+=line('Valid study area · left / right',dates.map(j=>D.valid[sel-1][j].toFixed(2)+'%').join(' / '))
  refresh()
 }
-$('#bibliography').innerHTML='<p>Graphic design follows <a href="https://catalogue.bnf.fr/ark:/12148/cb43630956n" target="_blank" rel="noopener">Jacques Bertin, Sémiologie graphique</a> and the <a href="https://colorbrewer2.org/learnmore/schemes.html" target="_blank" rel="noopener">ColorBrewer guide</a>. Lightness orders severity and NDVI classes. Hue distinguishes combinations of change. Only the terrain view exaggerates height. Analytical maps open vertically.</p><p>Terrain from Vicmap Elevation, supplied as a 20 m project raster. The display averages the grid to about 39 m, quantises elevation in 2.2 m steps and uses orthographic projection. Vertical exaggeration is adjustable. Height is exaggerated only in tilted views. Choose 1× to restore the vertical scale. The shaded terrain is a visual aid. It is not a fire model. The town symbol is a locator. The Australia inset uses <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/" target="_blank" rel="noopener">Natural Earth 1:110m</a>. Switch to Satellite to see the unmasked context scene, then return to the analysis.</p>'+sources.map((s,i)=>link(i)).join('<br>')+'<p>Download the evidence used in the charts</p><div class="row"><button id="csv">Climate & NDVI</button><button id="wind">Hourly weather</button><button id="cells">Cell changes</button><button id="fires">Fire timeline</button><button id="burncsv">Burn dates</button><button id="downloadGrid">1 km burn grid</button><button id="fieldcsv">Survey sectors</button><button id="greencsv">1 km NDVI grid</button></div>'
+$('#bibliography').innerHTML='<p>Graphic design follows <a href="https://catalogue.bnf.fr/ark:/12148/cb43630956n" target="_blank" rel="noopener">Jacques Bertin, Sémiologie graphique</a> and the <a href="https://colorbrewer2.org/learnmore/schemes.html" target="_blank" rel="noopener">ColorBrewer guide</a>. Lightness orders severity and NDVI classes. Hue distinguishes combinations of change. Only the terrain view exaggerates height. Analytical maps open vertically.</p><p>Terrain from Vicmap Elevation, supplied as a 20 m project raster. The display averages the grid to about 39 m, quantises elevation in 2.2 m steps and uses orthographic projection. Vertical exaggeration is adjustable. Height is exaggerated only in tilted views. Choose 1× to restore the vertical scale. The shaded terrain is a visual aid. It is not a fire model. The town symbol is a locator. The Australia inset uses <a href="https://www.naturalearthdata.com/downloads/110m-cultural-vectors/" target="_blank" rel="noopener">Natural Earth 1:110m</a>. Switch to Satellite to see the unmasked context scene, then return to the analysis.</p>'+sources.map((s,i)=>link(i)).join('<br>')+'<p>Download the evidence used in the charts</p><div class="row"><button id="csv">Climate & NDVI</button><button id="wind">Hourly weather</button><button id="cells">Cell changes</button><button id="fires">Fire timeline</button><button id="burncsv">Burn dates</button><button id="downloadGrid">1 km burn grid</button><button id="windows">Prior weather</button><button id="station">Station rain</button><button id="contrast">Coast vs region</button><button id="fieldcsv">Survey sectors</button><button id="greencsv">1 km NDVI grid</button></div>'
 $('#csv').onclick=()=>download('history',[['year','precip_mm','mean_daily_max_C','median_NDVI','good_pixels','median_including_marginal','valid_including_marginal','fixed_median','fixed_centres'],...Array.from({length:46},(_,i)=>[1981+i,...(HIST.era[1981+i]||['','']),...(HIST.mod[1981+i]?.slice(0,4)||['','','','']),HIST.mod[1981+i]?.[5]??'',HIST.mod[1981+i]?HIST.support:''])])
 $('#wind').onclick=()=>download('weather',[['AEDT','temperature_C','RH_pct','wind_kmh','wind_from_deg'],...D.hours])
 $('#cells').onclick=()=>download('cells',[['id','delta_NDVI','delta_NDMI','observed_ha','mapped_burned_pct'],...T.cells])
+$('#windows').onclick=()=>download('windows',[['scene','days','rain_mm','mean_Tmax_C','normal_rain_mm','normal_Tmax_C'],...climate.windows])
+$('#station').onclick=()=>download('station',[['year_month','Mallacoota_rain_mm'],...climate.bom])
+$('#contrast').onclick=()=>download('contrast',[['index','sample','pixels',2019,2020,2021,2022,2023,2024,2025,'change_2025_minus_2022','pct_lower'],...climate.stats])
 $('#fieldcsv').onclick=()=>download('field',[['sector','radius_m','date','pixels','area_ha','mean_NDVI','mean_NDMI'],...D.field.rows])
 $('#greencsv').onclick=()=>{
  let rows=[['west_m','north_m',...Object.keys(HIST.mod)]]
@@ -347,9 +384,9 @@ $('#back').disabled=$('#next').disabled=true;$('#title').textContent='Loading te
 Promise.all([T.grid,T.photos[0],...D.photos,D.severity,D.burn].map(pixels)).then(async ([g,...ims])=>{await background.decode();await Promise.all(masks.map(i=>i.decode()));
  grid=g;images=ims;originals.push(...ims);cv.onpointermove=cv.onclick=probe;cv.onpointerleave=()=>$('#tip').hidden=true
  document.querySelectorAll('nav button').forEach((b,i)=>{b.disabled=false;b.onclick=()=>go(route[i])})
- $('#next').disabled=false;$('#next').onclick=()=>go(route[(route.indexOf(chapter)+1)%10]);$('#back').onclick=()=>go(route[route.indexOf(chapter)-1])
+ $('#next').disabled=false;$('#next').onclick=()=>go(route[(route.indexOf(chapter)+1)%11]);$('#back').onclick=()=>go(route[route.indexOf(chapter)-1])
  $('#tilt').oninput=$('#ex').onchange=refresh;$('#flat').onclick=()=>{$('#tilt').value=+$('#tilt').value?0:50;refresh()}
- view(route[/^(?:[1-9]|10)$/.test(location.hash.slice(1))?Number(location.hash.slice(1))-1:0])
+ view(route[/^(?:[1-9]|1[01])$/.test(location.hash.slice(1))?Number(location.hash.slice(1))-1:0])
 })
 
 

@@ -1,7 +1,7 @@
 MALLACOOTA AFTER THE FIRE
 Celyan Galy · Master 1 GMS · Aix-Marseille Université
 
-Open index.html in a current desktop browser. Follow Next through eleven chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
+Open index.html in a current desktop browser. Follow Next through twelve chapters. The method below each chapter links to external sources. The standalone version embeds all map data. Internet access is needed for external references.
 The abstract and study map come first (pp. 2–3), followed by the fire sequence (pp. 4–9). The analytical core tests Sentinel-2 change, the longer regional MODIS record and uncertainty. References appear on pp. 25–26 and on the relevant plates.
 
 CONTEXT AND PROJECTION
@@ -74,3 +74,14 @@ https://www.bom.gov.au/climate/current/month/vic/archive/202410.summary.shtml
 https://www.bom.gov.au/climate/current/month/vic/archive/202411.summary.shtml
 https://www.bom.gov.au/climate/current/month/vic/archive/202412.summary.shtml
 https://www.bom.gov.au/climate/current/month/vic/archive/202501.summary.shtml
+
+Chapter 12 · Matched vegetation
+
+State of Victoria, NV2005_EVCBCS (CC BY 4.0), modelled 2005 vegetation class at pixel centre. This is a historical proxy, with no assurance of unchanged vegetation in 2019. Source https://discover.data.vic.gov.au/dataset/native-vegetation-modelled-2005-ecological-vegetation-classes-with-bioregional-conservation-sta
+State of Victoria, Major fires 2019–20 severity v1. https://discover.data.vic.gov.au/en_AU/dataset/fire-severity-map-of-the-major-fires-in-gippsland-and-north-east-victoria-in-2019-20-version-1-
+
+mix.csv · Full common support, all fire classes. EVC 0 = unmapped, 1 = coastal dune scrub / coastal dune grassland mosaic, 7 = clay heathland, 10 = estuarine wetland, 14 = Banksia woodland, 16 = lowland forest, 17 = riparian scrub / swampy riparian woodland complex, 18 = riparian forest, 21 = shrubby dry forest, 32 = warm temperate rainforest. For each index, weight outside class means by coast_n / 16174. Call this R*. With C the coastal mean change and R the outside mean, report (R* − R) / (C − R). The choice of reference matters. These shares are descriptive, not causal.
+
+pairs.csv · Each row links 20 m centres in EPSG:32755. Pair identifiers restart in each design. Never pool designs. Subtract February 2022 from February 2025, then subtract control change from burned change. All pair weights equal. Use full precision before rounding. Fire classes 3–6 within 1 km of the chapter 10 segment are eligible as burned. Use pixels with nonnegative elevation and slope and baseline NDVI ≥0.50. Require the same EVC (excluding 0), separation ≤3000 m, height difference ≤20 m, slope difference ≤5 degrees and absolute difference ≤0.05 in each February 2019 index. Sort candidate edges by the sum of squared differences divided by their respective squared limits. Break ties in row-major order by control then burned index. Accept each pair if neither pixel has been used.
+
+Design 0 uses class 2 controls within 3 km of the segment. Design 1 narrows this buffer to 1 km. Design 2 replaces class 2 with candidate class 0 outside the mapped Snowy Complex, at least five grid steps in Euclidean distance from the rasterised perimeter, 2019 to January 2020 NBR loss <0.10 and NDVI loss ≤0.15. Design 3 tightens both 2019 tolerances to 0.03. Design 4 restricts class 2 controls to NDVI losses ≤0.15. Each change is relative to design 0. Screening on a post-fire outcome can introduce selection bias. No design independently verifies absence of burning. In design 0 the 297 controls occupy 17 UTM kilometre squares. Omitting one such square at a time gives mean contrasts from −0.0186 to −0.0085 for NDVI and −0.0361 to −0.0229 for NDMI. These ranges are sensitivity checks, not confidence intervals.

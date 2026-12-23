@@ -23,13 +23,14 @@ header{padding:5px 0 12px}header small:before{content:'◩　';color:#ff9238}sma
 }
 @media(max-width:460px){#step button{font-size:12px;padding:7px 5px}#step{gap:3px}.controls{gap:3px}}
 [data-year][aria-pressed=true]{border:1px solid #ffa54e;color:#ffa54e;background:#261e19}.controls>label{white-space:nowrap}#notes{max-width:65ch}#deck{line-height:1.35}
-</style>
+
+#appendices{border-top:1px solid #48545a;margin:22px 0 0;padding:16px 0;justify-content:flex-start;gap:12px;flex-wrap:wrap}#appendices button{font-size:14px}#panel table{font-size:15px}#panel td{padding:3px 1px}@media(max-width:1150px) and (min-width:901px){nav button{font-size:11px;padding:10px 3px}}</style>
 <main><header><small>East Gippsland　 /　 Victoria, Australia</small><a href="study/Mallacoota.pdf" target="_blank" rel="noopener">Scientific article ↗</a><a href="#sources" id="sources">Sources &amp; data ↓</a></header>
-<div class="row"><h1>Mallacoota <em>after the fire</em></h1><p id="deck">What drove the fire into Mallacoota? Did greenness and moisture return together? Follow the twelve maps from ignition conditions to comparisons with unburned vegetation.</p></div>
+<div class="row"><h1>Mallacoota <em>after the fire</em></h1><p id="deck">Follow the fire from the lightning strike to the coast. Where did the canopy burn, what escaped, and what was still visible six years later?</p></div>
 <nav aria-label="Chapters"></nav><div id="bar"></div>
 <section><article><div id="viewport" style="overflow:hidden"><canvas width="1600" height="1060" aria-label="Mallacoota terrain viewed from the south. North is up."></canvas></div><div id="tip" hidden></div>
 <div id="cartokey" class="row"></div><div class="controls row"><button id="compareBg" aria-pressed="false">Satellite</button><button id="zoom" title="Zoom around the last point selected on the map">1× ＋</button><label>Tilt <input id="tilt" type="range" min="0" max="65" value="50"></label><label>Height <select id="ex"><option>1</option><option>8</option><option selected>16</option><option>24</option></select> ×</label><button id="flat">Top view</button></div></article>
 <aside><div id="step" class="row"><button id="back">← Back</button><button id="methods">Method ↓</button><button id="next"></button></div><small id="tag"></small><h2 id="title"></h2><p id="lead"></p><div id="panel"></div><details id="method"><summary>How this map was made</summary><div id="notes"></div></details></aside></section>
-<footer>Celyan Galy　 /　 Master 1 GMS · Aix-Marseille Université　 /　 Vicmap Elevation · NASA FIRMS · ERA5 via Open-Meteo · NASA MODIS via ORNL DAAC · Contains modified Copernicus Sentinel data (2019–2026).
+<div id="appendices" class="row"><small>APPENDICES</small><button disabled>A · Matched controls</button><button disabled>B · Rainfall after fire</button><button disabled>C · Index thresholds</button></div><footer>Celyan Galy　 /　 Master 1 GMS · Aix-Marseille Université　 /　 Vicmap Elevation · NASA FIRMS · ERA5 via Open-Meteo · NASA MODIS via ORNL DAAC · Contains modified Copernicus Sentinel data (2019–2026).
 <details id="data"><summary>Sources, methods &amp; downloads</summary><div id="bibliography"></div></details></footer></main>
 <script src="study/data.js"></script><script src="study/atlas.js"></script></html>

@@ -121,7 +121,7 @@ const chapters=[
  'Terra’s two earlier anomalies are not attributed to the same fire. The ignition account comes from the CFA and the published event reconstruction. Orange dots are centres of Suomi NPP VIIRS thermal detections inside the study area, filtered to the first local Suomi NPP timestamp. No ignition coordinate is inferred. Other fires were already burning in East Gippsland.',[2,3,4]],
  ['Wind','30–31 December  /  AEDT','The wind turns','The fire spread south-east on 30 December. The CFA issued a warning at 16:40. Overnight, a cold front shifted the wind. The published reconstruction links the south-westerly surge to impacts in Mallacoota from about 08:00 on 31 December.',
  'The arrow points downwind on a north-up map. The fire sequence comes from the reconstruction in section 4.4.3. Its length scales with hourly ERA5 wind speed at 10 m. Bearings below give the direction the wind came from, clockwise from north. Temperature and relative humidity are at 2 m. Use the top view for wind direction. The grid cannot resolve local gusts or the exact fire front. The explanation of spread comes from the meteorological reconstruction.',[1,2,3]],
- ['Spread','29 Dec 2019 – 1 Mar 2020  /  AEDT','What did the satellites miss?','The fire reached Mallacoota around 08:00 on 31 December. Yet none of the four satellites recorded a qualifying centre within 5 km of town. Step through the observations to see the gap.',
+ ['Spread','29 Dec 2019 – 1 Mar 2020  /  AEDT','What did the satellites miss?','The fire reached Mallacoota around 08:00 on 31 December. No polar acquisition covered that hour. Why did the later passes also yield zero centres within 5 km that day?',
  'FIRMS, local GeoPackage. In-area type 0 records, nominal or high confidence. VIIRS C2 (375 m) on Suomi NPP and NOAA-20, MODIS C6.1 (1 km) on Terra and Aqua. Converted from UTC to AEDT (+11 h). Different pixel sizes and overpasses affect counts. Never sum across platforms to count fires. Several fires may appear. Daily totals include repeated detections. Equal circles represent detections of nominal or high confidence. Their diameter has no ground meaning. When enabled, blue rings show all detections on the previous local day. Distances use UTM 55S from each detection centre to the town marker (149.7569° E, 37.5603° S). The 5 km and 10 km radii are illustrative, independent of the urban boundary. Only centres inside the study area count. The dashed cyan circle marks 5 km in plan view. A minimum distance is neither a front position nor a spread rate. The four shortcuts select individual observation times. Platform totals always cover the selected local day. The incident time comes from section 4.4.3 of the published reconstruction. Satellite timing, smoke and cloud leave gaps. The archive ends at 10:59 AEDT on 1 March. No spread rate or burned area can be derived from these counts alone.',[2,3,4,9,11]],
  ['Impact','Sentinel-2  /  10 acquisitions','A scar across the coast','Slide the dividing line to compare the coast before and after the fire. Start with November 2019 and January 2020. Then switch the right side to 2025 and follow the same ridges.',
  'Sentinel-2 L2A images in a common UTM frame. Natural colour is a display rendering. Greenness (NDVI) and moisture sensitivity (NDMI) use the formulas in Appendix C. The same colour scale applies to both sides of each index. Each date has its own cloud and quality mask. The slider changes the split, not the dates. November is the immediate pre-fire comparison. February 2019 is the summer baseline for index changes. Clouds remain visible in the photographs. Dark gaps indicate missing coverage, especially in January 2026. Compare like seasons before interpreting colour.',[5]],
@@ -395,7 +395,7 @@ function view(c){
  if(c===0)content=read+range('Year',1981,2025,year)+'<div class="row"><small>1981</small><small>Annual precipitation</small><small>2025</small></div>'
  if(c===1)content='<strong>15:13</strong>'+line('First Suomi NPP detections','20 points')+'<p class="note">The nearest of these 20 centres lies 28.9 km from town. Terra recorded two anomalies at 11:26, before the reported ignition period. We cannot assign them to Banana Track.</p>'
  if(c===2)content=read+range('Local hour',24,71,hour)+'<div class="row"><button id="early">31 Dec · 04:00</button><button id="late">31 Dec · 07:00</button><button id="impactHour">≈08:00</button></div>'
- if(c===3)content='<small>Four observations · AEDT</small><div class="satrow">'+passSteps.map(([d,s,t],i)=>'<button data-pass="'+i+'" title="'+s+'">'+['30 Dec','31 Dec','31 Dec','1 Jan'][i]+'<b>'+t+'</b></button>').join('')+'</div><small>Daily totals by platform · AEDT</small><div class="satrow">'+Object.keys(D.platforms).map(s=>'<button data-s="'+s+'">'+s+'<b></b></button>').join('')+'</div>'+read+'<div class="row note"><span>29 Dec</span><span>Daily count</span><span>1 Mar</span></div>'+range('Local day',0,days.length-1,day)+'<div class="row"><button id="play">▶ Play</button><select aria-label="Overpass time" id="times"></select><button id="gap">31 Dec</button></div><p class="note"><label><input id="prior" style="width:auto" type="checkbox"> Show previous day as blue rings</label><br>VIIRS samples at 375 m and MODIS at 1 km nominally. Timing, smoke and cloud can change what each pass sees. A zero is not an all-clear.</p>'
+ if(c===3)content='<button id="openSky">Why the gap? · 22 Himawari images ↗</button><small>Four observations · AEDT</small><div class="satrow">'+passSteps.map(([d,s,t],i)=>'<button data-pass="'+i+'" title="'+s+'">'+['30 Dec','31 Dec','31 Dec','1 Jan'][i]+'<b>'+t+'</b></button>').join('')+'</div><small>Daily totals by platform · AEDT</small><div class="satrow">'+Object.keys(D.platforms).map(s=>'<button data-s="'+s+'">'+s+'<b></b></button>').join('')+'</div>'+read+'<div class="row note"><span>29 Dec</span><span>Daily count</span><span>1 Mar</span></div>'+range('Local day',0,days.length-1,day)+'<div class="row"><button id="play">▶ Play</button><select aria-label="Overpass time" id="times"></select><button id="gap">31 Dec</button></div><p class="note"><label><input id="prior" style="width:auto" type="checkbox"> Show previous day as blue rings</label><br>VIIRS samples at 375 m and MODIS at 1 km nominally. Timing, smoke and cloud can change what each pass sees. A zero is not an all-clear.</p>'
  if(c===4){
  let dates=(k,label)=>'<label>'+label+' <select aria-label="'+label+' date">'+D.dates.map((s,i)=>'<option value="'+i+'" '+(i===k?'selected':'')+'>'+nice(s)+'</option>').join('')+'</select></label>'
  content='<select id="layer" aria-label="Layer" style="width:100%;margin-bottom:10px"><option>Natural colour</option><option>NDVI · Greenness</option><option>NDMI · Moisture sensitivity</option></select><div class="row">'+dates(left,'Left')+dates(right,'Right')+'</div>'+range('Image divider',0,100,split)+'<div id="legend"></div>'+'<p class="note">Drag the slider or divider at 1×. Drag to pan when zoomed. January 2026 has partial coverage.</p>'
@@ -405,6 +405,7 @@ function view(c){
  if(c===7)content='<div class="note">Across 3,142,251 shared pixels, mean NDVI was 0.0048 below 2019 and NDMI was 0.0216 lower. The map shows where those averages conceal opposite changes.</div>'+read+range('Minimum change in thousandths',0,50,Math.round(t*1000))+'<p class="note">Tap a class to isolate it, then tap again to reset. Select a coloured cell to inspect it. The 1,308 cells each have ≥50 ha observed. Dark areas fall outside the sample.</p><div id="detail"></div>'
  if(c===8)content='<select id="when" aria-label="Burn date display" style="width:100%"><option>1 km overview · majority period</option><option>Source grid · burn date</option><option>Source grid · uncertainty</option></select><div id="burnkey"></div><p class="note" id="explain"></p>'
  panel.innerHTML=content
+ if(c===3)$('#openSky').onclick=openSky
  if(c>=12){fireLayer=c===12?0:c===13?1:6;firePanel()}
  if(c===11){design=veg=0;pairPanel()}
  if(c===10){dropKey=0;daysBefore=180;dipPanel()}
@@ -536,10 +537,51 @@ Promise.all([T.grid,T.photos[0],...D.photos,D.severity,D.burn].map(pixels)).then
  $('#next').disabled=false;$('#next').onclick=()=>go(extras.includes(chapter)?14:route[(route.indexOf(chapter)+1)%12]);$('#back').onclick=()=>go(extras.includes(chapter)?14:route[route.indexOf(chapter)-1])
  $('#tilt').oninput=$('#ex').onchange=refresh;$('#flat').onclick=()=>{$('#tilt').value=+$('#tilt').value?0:50;refresh()}
  document.querySelectorAll('#appendices button').forEach((b,j)=>{b.disabled=false;b.onclick=()=>go(extras[j])})
- const restore=()=>view(Math.max(0,hashes.indexOf(location.hash.slice(1))))
+ const restore=()=>{if($('#sky'))$('#sky').close();if(location.hash==='#himawari'){view(3);openSky()}else view(Math.max(0,hashes.indexOf(location.hash.slice(1))))}
  window.addEventListener('popstate',restore)
  restore()
 })
 
 
 
+
+function openSky(){
+ stop()
+ const [images,bt,slots]=D.sky,dlg=document.createElement('dialog')
+ dlg.id='sky';dlg.setAttribute('aria-label','Himawari-8 and polar acquisition times')
+ dlg.innerHTML=`<header><strong>31 DEC 2019　 /　 MALLACOOTA　 ·　 AEDT</strong><button id="leaveSky">Close ×</button></header>
+ <section><div><div class="skytime" aria-live="polite"></div><img alt="Himawari-8 infrared brightness temperature around Mallacoota" id="skyimg">
+ <div class="ramp"></div><div class="skyscale"><span>≤ −60</span><span>−40</span><span>−20</span><span>0</span><span>≥ 20 °C</span></div>
+ <div>Orange circle · 5 km radius　 /　 Bar · 10 km<br>Gold · coast　 /　 Grid north up　 /　 UTM 55S</div>
+ <input id="skySlide" aria-label="Selected Himawari image" type="range" min="0" max="21" value="7" step="1">
+ <div class="skyscale"><button id="prevSky">← Earlier</button><span id="skyNum"></span><button id="nextSky">Later →</button></div></div>
+ <div><h2>Why no detections within 5 km?</h2>
+ The four polar satellites in this study left an eight-hour gap between 03:06 and 11:10. The fire reached town around 08:00. Himawari-8 viewed the area from above the equator. Each reading is the infrared brightness temperature at the town marker.
+ <div id="skySteps">${[7,11,18,20,21].map((j,i)=>'<button data-sky="'+j+'">'+['Impact','Terra AM','Afternoon','Terra PM','1 Jan'][i]+'</button>').join('')}</div>
+ <p id="skyRead" aria-live="polite"></p>
+ <strong>What the colours mean</strong><br>
+ Pale areas are cold in the infrared. High cloud can hide heat below. Witnesses described smoke and darkness. This band alone cannot distinguish smoke from cloud or measure a fire’s temperature.
+ <details><summary>11 acquisition windows · four satellites</summary><table>${slots.slice(1).map(([a,b,s])=>'<tr><td>'+a+' – '+b+'</td><td>'+s+'</td></tr>').join('')}</table>NASA catalogue footprints include the marker. Times cover whole granules. They do not guarantee a usable pixel.</details>
+ <details><summary>Method, sources &amp; downloads</summary>
+ JMA Himawari-8 AHI band 13, 10.4 µm. Selected scans at unequal intervals. Brightness temperature from header calibration, nearest pixel to the town marker, nominally 2 km at nadir. Approximate scan-line time rounded to a minute. Cloud height can shift apparent position. No parallax correction or polar fire masks. Adding low-confidence records in the local archive still gives zero centres within 5 km on 31 December.
+ <p><a id="rawSky">Original scan (.bz2)</a> · <a href="https://www.data.jma.go.jp/mscweb/en/himawari89/space_segment/hsd_sample/HS_D_users_guide_en_v13.pdf">JMA guide</a> · <a href="https://cmr.earthdata.nasa.gov/search/granules.json?short_name=MOD14&point=149.7569,-37.5603&temporal=2019-12-30T13:00:00Z,2019-12-31T12:59:59Z">NASA CMR example</a> · <a href="https://www.earthdata.nasa.gov/faq/firms-faq">FIRMS</a> · <a href="https://www.abc.net.au/news/2019-12-31/victoria-bushfire-mallacoota-residents-emergency/11833912">ABC eyewitnesses</a> · <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-coastline/">Natural Earth coast</a></p>
+ <button id="btCSV">Himawari CSV</button> <button id="slotsCSV">Acquisitions CSV</button></details></div></section>`
+ document.body.append(dlg)
+ dlg.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
+ const slider=$('#skySlide')
+ function show(j){
+  slider.value=j
+  const [day,time,val,,,src]=bt[j+1]
+  $('#skyimg').src=images[j];$('#rawSky').href=src
+  $('.skytime').textContent=(j===21?'01 JAN':'31 DEC')+'　'+time+'　 /　 '+val+' °C'
+  $('#skyNum').textContent=(j+1)+' / 22'
+  $('#prevSky').disabled=j===0;$('#nextSky').disabled=j===21
+  dlg.querySelectorAll('[data-sky]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sky===j))
+  $('#skyRead').textContent=j<6?'Before impact, several polar windows crossed the study area. The last ended at 03:06, nearly five hours before the fire reached town.':j<10?'At 07:59 and 08:09, the town pixel measured −40.7 and −38.4 °C. These cold values suggest high cloud. No polar acquisition coincided with impact.':j<13?'Terra recorded three centres across the study area at 11:14. Himawari measured about −55 °C just before and after. High cloud likely obscured the surface.':j<19?'At 15:19 the pixel measured −30.0 °C. Ten minutes later it reached −3.9 °C. The scene changed rapidly around the NOAA-20 and Aqua acquisitions.':j<21?'At 23:15 Terra recorded five centres within 10 km, the closest 8.7 km away. The warmer signal around this pass weakens a high-cloud explanation. Smaller hot areas can escape a 1 km pixel test.':'At 01:56 on 1 January, Suomi NPP recorded 111 centres inside 5 km. The earlier Terra scene was similarly warm. Sensor resolution and changing fire activity could both matter.'
+ }
+ slider.oninput=()=>show(+slider.value)
+ $('#prevSky').onclick=()=>show(+slider.value-1);$('#nextSky').onclick=()=>show(+slider.value+1)
+ dlg.querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>show(+b.dataset.sky))
+ $('#btCSV').onclick=()=>download('himawari',bt);$('#slotsCSV').onclick=()=>download('granules',slots)
+ $('#leaveSky').onclick=()=>dlg.close();dlg.onclose=()=>{dlg.remove();if(location.hash==='#himawari')history.replaceState(null,'','#4')};show(7);dlg.showModal()
+}
